@@ -1,0 +1,49 @@
+{
+ "UCCodeCraftPythonxxxxxxx": [
+  "pybasics001",
+  "pybasics002",
+  "pybasics003",
+  "pybasics004",
+  "pybasics005",
+  "pybasics006",
+  "pybasics007"
+ ],
+ "UCPyDeepDivexxxxxxxxxxxx": [
+  "pydeepxx001",
+  "pydeepxx002",
+  "pydeepxx003",
+  "pydeepxx004",
+  "pydeepxx005"
+ ],
+ "UCHindiCodexxxxxxxxxxxxx": [
+  "hindipyx001",
+  "hindipyx002",
+  "hindipyx003"
+ ],
+ "UCMLLabNotesxxxxxxxxxxxx": [
+  "mlnotesx001",
+  "mlnotesx002",
+  "mlnotesx003",
+  "mlnotesx004",
+  "mlnotesx005"
+ ],
+ "UCNeuralNetsWeeklyxxxxxx": [
+  "nnweekly005",
+  "nnweekly001",
+  "nnweekly002",
+  "nnweekly003",
+  "nnweekly004"
+ ],
+ "UCKitchenBasicsxxxxxxxxx": [
+  "kitchenx001",
+  "kitchenx002",
+  "kitchenx003",
+  "kitchenx004"
+ ],
+ "UCViralClipsxxxxxxxxxxxx": [
+  "viralclx001",
+  "viralclx002",
+  "viralclx003",
+  "viralclx004"
+ ]
+}

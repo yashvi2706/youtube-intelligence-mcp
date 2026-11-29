@@ -1,0 +1,83 @@
+[
+ {
+  "channel_id": "UCCodeCraftPythonxxxxxxx",
+  "title": "CodeCraft Python",
+  "handle": "@codecraftpython",
+  "description": "Beginner friendly python programming tutorials and projects",
+  "subscriber_count": 120000,
+  "subscriber_count_hidden": false,
+  "topic_categories": [
+   "https://en.wikipedia.org/wiki/Computer_programming",
+   "https://en.wikipedia.org/wiki/Software"
+  ]
+ },
+ {
+  "channel_id": "UCPyDeepDivexxxxxxxxxxxx",
+  "title": "PyDeepDive",
+  "handle": "@pydeepdive",
+  "description": "Advanced python internals decorators generators and performance",
+  "subscriber_count": 45000,
+  "subscriber_count_hidden": false,
+  "topic_categories": [
+   "https://en.wikipedia.org/wiki/Computer_programming",
+   "https://en.wikipedia.org/wiki/Software"
+  ]
+ },
+ {
+  "channel_id": "UCHindiCodexxxxxxxxxxxxx",
+  "title": "Hindi Code",
+  "handle": "@hindicode",
+  "description": "Python programming tutorials in Hindi",
+  "subscriber_count": 30000,
+  "subscriber_count_hidden": false,
+  "topic_categories": [
+   "https://en.wikipedia.org/wiki/Computer_programming"
+  ]
+ },
+ {
+  "channel_id": "UCMLLabNotesxxxxxxxxxxxx",
+  "title": "ML Lab Notes",
+  "handle": "@mllabnotes",
+  "description": "Machine learning and neural networks explained with math and code",
+  "subscriber_count": 80000,
+  "subscriber_count_hidden": false,
+  "topic_categories": [
+   "https://en.wikipedia.org/wiki/Machine_learning",
+   "https://en.wikipedia.org/wiki/Software"
+  ]
+ },
+ {
+  "channel_id": "UCNeuralNetsWeeklyxxxxxx",
+  "title": "Neural Nets Weekly",
+  "handle": "@neuralnetsweekly",
+  "description": "Weekly deep learning lectures neural networks and training",
+  "subscriber_count": null,
+  "subscriber_count_hidden": true,
+  "topic_categories": [
+   "https://en.wikipedia.org/wiki/Machine_learning"
+  ]
+ },
+ {
+  "channel_id": "UCKitchenBasicsxxxxxxxxx",
+  "title": "Kitchen Basics",
+  "handle": "@kitchenbasics",
+  "description": "Easy home cooking recipes pasta and baking",
+  "subscriber_count": 300000,
+  "subscriber_count_hidden": false,
+  "topic_categories": [
+   "https://en.wikipedia.org/wiki/Food",
+   "https://en.wikipedia.org/wiki/Cooking"
+  ]
+ },
+ {
+  "channel_id": "UCViralClipsxxxxxxxxxxxx",
+  "title": "Viral Clips",
+  "handle": "@viralclips",
+  "description": "Funny viral clips pranks and reactions",
+  "subscriber_count": 2000000,
+  "subscriber_count_hidden": false,
+  "topic_categories": [
+   "https://en.wikipedia.org/wiki/Entertainment"
+  ]
+ }
+]

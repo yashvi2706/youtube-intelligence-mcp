@@ -1,0 +1,58 @@
+{
+ "likes": [
+  "pybasics001",
+  "pybasics002",
+  "pydeepxx001",
+  "mlnotesx001",
+  "mlnotesx002",
+  "kitchenx001",
+  "viralclx001"
+ ],
+ "subscriptions": [
+  {
+   "channel_id": "UCCodeCraftPythonxxxxxxx",
+   "title": "CodeCraft Python",
+   "subscribed_at": "2026-03-01T09:00:00Z"
+  },
+  {
+   "channel_id": "UCMLLabNotesxxxxxxxxxxxx",
+   "title": "ML Lab Notes",
+   "subscribed_at": "2026-08-20T09:00:00Z"
+  },
+  {
+   "channel_id": "UCKitchenBasicsxxxxxxxxx",
+   "title": "Kitchen Basics",
+   "subscribed_at": "2025-11-15T09:00:00Z"
+  }
+ ],
+ "playlists": [
+  {
+   "playlist_id": "PLfixtureWatchLater1",
+   "title": "Study Queue",
+   "items": [
+    {
+     "video_id": "pydeepxx002",
+     "added_at": "2026-10-02T08:00:00Z"
+    },
+    {
+     "video_id": "mlnotesx003",
+     "added_at": "2026-09-10T08:00:00Z"
+    },
+    {
+     "video_id": "pybasics003",
+     "added_at": "2026-07-10T08:00:00Z"
+    }
+   ]
+  },
+  {
+   "playlist_id": "PLfixtureCooking0002",
+   "title": "Dinner Ideas",
+   "items": [
+    {
+     "video_id": "kitchenx004",
+     "added_at": "2026-10-04T08:00:00Z"
+    }
+   ]
+  }
+ ]
+}
