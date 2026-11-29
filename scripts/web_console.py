@@ -44,7 +44,7 @@ VERIFY_COMMANDS: dict[str, list[str]] = {
     "skills": [sys.executable, "scripts/validate_skills.py"],
     "brain": [sys.executable, "scripts/validate_brain.py"],
     "adrs": [sys.executable, "scripts/validate_adrs.py"],
-    "local-check": [sys.executable, "scripts/local_check.py", "--skip-build", "--skip-tests"],
+    "local-check": [sys.executable, "scripts/local_check.py"],
 }
 
 _lock = threading.Lock()  # App/SQLite is used from one request at a time
@@ -96,16 +96,20 @@ def call(name: str, arguments: dict[str, Any], user_confirmed: bool) -> dict[str
 def run_verify(key: str) -> dict[str, Any]:
     cmd = VERIFY_COMMANDS.get(key)
     if cmd is None:
-        return {"key": key, "code": 2, "output": "unknown check"}
+        return {"key": key, "code": 2, "status": "FAIL", "output": "unknown check"}
     env = dict(os.environ, YOUTUBE_PROVIDER_MODE="fixture")
     try:
         proc = subprocess.run(
             cmd, cwd=ROOT, capture_output=True, text=True, timeout=600, env=env, check=False
         )
         out = (proc.stdout + proc.stderr).strip()
-        return {"key": key, "code": proc.returncode, "output": out[-6000:]}
+        result = "PASS" if proc.returncode == 0 else "FAIL"
+        if key == "local-check" and result == "PASS":
+            summary = re.search(r"^Step 5 - Overall: (PASS|INCOMPLETE)$", proc.stdout, re.MULTILINE)
+            result = summary[1] if summary else "FAIL"
+        return {"key": key, "code": proc.returncode, "status": result, "output": out[-6000:]}
     except (OSError, subprocess.TimeoutExpired) as exc:
-        return {"key": key, "code": 1, "output": f"{type(exc).__name__}: {exc}"}
+        return {"key": key, "code": 1, "status": "FAIL", "output": f"{type(exc).__name__}: {exc}"}
 
 
 HOST_RE = re.compile(r"^(127\.0\.0\.1|localhost)(:\d+)?$")
@@ -165,7 +169,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(name, str) or not isinstance(args, dict):
                 return self._json(400, {"error": "name and arguments required"})
             with _lock:
-                result = call(name, args, bool(body.get("user_confirmed")))
+                result = call(name, args, body.get("user_confirmed") is True)
                 result["_status"] = status()
             return self._json(200, result)
         if self.path == "/api/verify":
@@ -241,10 +245,22 @@ function field(k,p,req){const id="f_"+k;let h=`<label>${k}${req?"":" <small>(opt
 function collect(t){const a={};for(const[k,p]of Object.entries(t.schema.properties||{})){const el=$("#f_"+k);if(!el||el.value==="")continue;a[k]=p.type==="integer"?Number(el.value):p.type==="boolean"?el.value==="true":el.value}return a}
 function show(name,btn){mark(btn);LAST=null;if(name==="flow")return flow();if(name==="res")return res();if(name==="verify")return verify();
  const t=TOOLS.find(x=>x.name===name);const req=t.schema.required||[];
- $("#view").innerHTML=`<div class="card"><h3>${t.name} ${t.read_only?"":"<span class='bad'>WRITES to YouTube</span>"}</h3><p class="mute">${esc(t.description)}</p>`+
+ const isConfirmation=t.name==="confirm_create_playlist";
+ const description=isConfirmation
+  ?"Review the proposed tracklist first. Enter the proposal ID and token from that proposal, then approve the confirmation dialog to create a private playlist."
+  :t.description;
+ $("#view").innerHTML=`<div class="card"><h3>${t.name} ${t.read_only?"":"<span class='bad'>WRITES to YouTube</span>"}</h3><p class="mute">${esc(description)}</p>`+
  Object.entries(t.schema.properties||{}).map(([k,p])=>field(k,p,req.includes(k))).join("")+
- `<button class="go" id="run">Run</button></div><div id="out"></div>`;
- $("#run").onclick=async()=>{const r=await api("/api/call",{name:t.name,arguments:collect(t)});out(r)}}
+ `<button class="go${isConfirmation?" warn":""}" id="run">${isConfirmation?"Confirm creation":"Run"}</button></div><div id="out"></div>`;
+ $("#run").onclick=async()=>{
+  const args=collect(t);
+  const request={name:t.name,arguments:args};
+  if(isConfirmation&&args.proposal_id&&args.confirmation_token){
+   if(!window.confirm(`Create the private playlist for proposal ${args.proposal_id}?`))return;
+   request.user_confirmed=true;
+  }
+  out(await api("/api/call",request));
+ }}
 function out(r,into="#out"){if(r._status){paint(r._status);delete r._status}
  let h=r.ok?`<span class="ok">OK</span> · units consumed: <b>${r.quota?.units_consumed}</b> · cache hit: ${r.quota?.cache_hit} · remaining: ${r.quota?.remaining_today}`:`<span class="bad">ERROR ${esc(r.error?.code||"")}</span> — ${esc(r.error?.message||"")} <span class="mute">retryable: ${r.error?.retryable} · hint: ${esc(r.error?.hint||"")}</span>`;
  h+=r.markdown?`<h4>Markdown the AI client sees</h4><pre>${esc(r.markdown)}</pre>`:"";
@@ -265,11 +281,16 @@ function flow(){PROP=null;$("#view").innerHTML=`<div class="card"><h3>FR-5 two-s
   $("#conf").onclick=async()=>{const r2=await api("/api/call",{name:"confirm_create_playlist",arguments:{proposal_id:d.proposal_id,confirmation_token:d.confirmation_token},user_confirmed:true});out(r2,"#out2");$("#replay").disabled=false;$("#conf").disabled=true;
    if(r2.ok)$("#out2").insertAdjacentHTML("beforeend",`<p>Open: <a href="${esc(r2.data.playlist_url)}" target="_blank" rel="noopener noreferrer">${esc(r2.data.playlist_url)}</a></p>`)};
   $("#replay").onclick=async()=>{const r3=await api("/api/call",{name:"confirm_create_playlist",arguments:{proposal_id:d.proposal_id,confirmation_token:d.confirmation_token},user_confirmed:true});out(r3,"#out2")}}}}
-const CHECKS=[["pytest","pytest (fixture mode)"],["ruff","ruff check"],["skills","validate SKILL.md"],["brain","validate brain"],["adrs","validate ADRs"],["local-check","local-check steps 3-4"]];
+const CHECKS=[["pytest","pytest (fixture mode)"],["ruff","ruff check"],["skills","validate SKILL.md"],["brain","validate brain"],["adrs","validate ADRs"],["local-check","local-check (build, tests, server and fetch)"]];
 function verify(){$("#view").innerHTML=`<div class="card"><h3>Is it implemented? Run the evidence</h3><p class="mute">Runs on this machine. Paste real output into docs/testing/test-plan.md section 7.</p>
 <table id="vt">${CHECKS.map(([k,l])=>`<tr><td>${l}</td><td id="s_${k}" class="mute">not run</td><td><button class="go" onclick="runv('${k}')">Run</button></td></tr>`).join("")}</table>
 <button class="go" onclick="runAll()">Run all</button></div><pre id="vout">Output appears here.</pre>`}
-async function runv(k){const c=$("#s_"+k);c.textContent="running…";const r=await api("/api/verify",{key:k});c.innerHTML=r.code===0?'<span class="ok">PASS</span>':'<span class="bad">FAIL ('+r.code+')</span>';$("#vout").textContent="$ "+k+"\n"+r.output}
+async function runv(k){
+ const c=$("#s_"+k);c.textContent="running…";c.className="mute";
+ const r=await api("/api/verify",{key:k});
+ c.textContent=r.status;c.className=r.status==="PASS"?"ok":r.status==="FAIL"?"bad":"mute";
+ $("#vout").textContent="$ "+k+"\n"+r.output;
+}
 async function runAll(){for(const[k]of CHECKS)await runv(k)}
 (async()=>{TOOLS=await api("/api/tools");nav();paint(await api("/api/status"));show("flow",$("#nav").lastChild.previousSibling.previousSibling)})();
 </script></body></html>
