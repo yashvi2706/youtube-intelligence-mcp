@@ -12,7 +12,7 @@ and curate constraint-based playlists. Team forkBombers: Dhyan Patel, Yashvi Meh
 ## 2. Repository Layout
 | Path | Purpose |
 | :--- | :--- |
-| `src/youtube_mcp/` | Server package (`providers/` holds the YouTube provider interface, SE-6) |
+| `src/youtube_mcp/` | Server package: `providers/` (YouTube provider interface, fixture, live, metered, cached; SE-6), `services/` (quota, cache, auth, confirmation, use cases), `intelligence/` (scoring), `tools/` (the 8 MCP tools), `app.py`, `server.py` |
 | `tests/` | Automated tests (fixture mode only in CI, TQ-5) |
 | `scripts/` | CI validators (`validate_skills.py`, `validate_brain.py`, `validate_adrs.py`) and `local_check.py` |
 | `.skills/<name>/SKILL.md` | Agent Skills (see ADR-0001 for why the folder is `.skills/`) |
@@ -54,7 +54,7 @@ Every note links to other notes with `[[wikilinks]]` (filename without `.md`) an
 - Location: `.skills/<skill-name>/SKILL.md`; folder name equals frontmatter `name`.
 - Frontmatter keys: `name`, `description`, `version`, `cited_notes` (list of `[[RN-...]]`, `SB-3`).
 - Current skills: `brain-ingest` (SK-1), `brain-refine` (SK-2), `brain-query` (SK-3),
-  `local-check` (SK-4); `video-to-playlist` (SK-5) arrives in Stage 3.
+  `local-check` (SK-4); `video-to-playlist` (SK-5) was added in Stage 3.
 - Every skill run that changes the brain is appended to `brain/log.md`.
 - Skills are validated in CI by `scripts/validate_skills.py`.
 

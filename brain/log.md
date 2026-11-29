@@ -14,10 +14,15 @@ All runs of `brain-ingest`, `brain-refine`, and `brain-query` are recorded chron
 | `RUN-008` | 2026-11-26 | `brain-ingest` | Dhyan | [[RN-11-quota-ledger-and-cache-storage-design]] | `#7` / see [[stage-2-deliverables]] | PASS |
 | `RUN-009` | 2026-11-26 | `brain-ingest` | Raj | [[RN-12-confirmation-token-design]] | `#5`, `#9` / see [[stage-2-deliverables]] | PASS |
 | `RUN-010` | 2026-11-26 | `brain-ingest` | Yashvi | [[RN-13-fixture-recording-and-sanitization]] | `#11` / see [[stage-2-deliverables]] | PASS |
+| `RUN-011` | 2026-11-28 | `brain-ingest` | Raj | [[RN-14-provider-stack-quota-and-state-implementation]] | see [[stage-3-deliverables]] | PASS |
+| `RUN-012` | 2026-11-28 | `brain-ingest` | Dhyan | [[RN-15-similarity-recommendation-and-solver-implementation]] | see [[stage-3-deliverables]] | PASS |
+| `RUN-013` | 2026-11-28 | `brain-ingest` | Yashvi | [[RN-16-live-provider-oauth-and-mcp-adapter-implementation]] | see [[stage-3-deliverables]] | PASS |
 
 Notes:
 - RUN-008 to RUN-010 were drafted in an AI-assisted session ([[ai-session-stage2-design]]) and
   reviewed by their authors; status PASS means `scripts/validate_brain.py` exited 0.
+- RUN-011 to RUN-013 were drafted in an AI-assisted session ([[ai-session-stage3-implementation]])
+  and must be reviewed by their authors; status PASS means `scripts/validate_brain.py` exited 0.
 - Runs of `brain-refine` and `brain-query` that change the vault are appended here when they are
   executed on a branch that is merged. Scratch evaluation runs (TQ-7) are recorded only in
   `docs/testing/skill-evals.md`.

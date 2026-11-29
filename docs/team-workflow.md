@@ -1,6 +1,6 @@
 # Team Workflow — Branching, Pull Requests, Reviews and Merges
 
-Applies to Stages 2 to 4. Source requirements: SDLC section 4 (GitHub and Team Development),
+Applies to Stages 2 to 4 (Stage 3 rotation and ownership are in sections 10 to 12). Source requirements: SDLC section 4 (GitHub and Team Development),
 SRS BR-1, BR-2, NFR-13, SB-5, SB-6.
 
 ## 1. People
@@ -76,3 +76,38 @@ git fetch --prune
 ## 9. Security reminders
 Never commit `.env`, `client_secret*.json`, `token*.json` or real user data. Never paste them
 into an AI tool. Share code through branches or `git archive`, never by zipping the folder.
+
+## 10. Stage 3: three pull requests, merged in order
+Stage 3 is delivered as exactly three pull requests, one per member. They build on each other, so
+they are merged in this order and each author starts their branch from `main` after the previous
+PR is merged (or applies the earlier zips locally to test).
+
+| Order | Branch | Author (developer, merger) | Reviewer / approver | Contents |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `feat/stage3-foundation` | Raj | Yashvi | contracts, storage, quota, cache, providers, fixtures |
+| 2 | `feat/stage3-intelligence` | Dhyan | Raj | scoring, recommendations, engagement, solver, confirmation, use cases, `video-to-playlist` skill |
+| 3 | `feat/stage3-mcp-surface` | Yashvi | Dhyan | live provider, OAuth, app, 8 tools, server, local-check v1.0, workflows, docs |
+
+Review chain: Raj is reviewed by Yashvi, Dhyan by Raj, Yashvi by Dhyan. Reviews can happen in
+parallel; only the merges are ordered. A PR is merged by its author after one approval and a green
+CI run. `brain/index.md`, `brain/log.md` and `docs/traceability.md` are edited only in PR 3.
+
+## 11. File ownership (Stage 3)
+- Raj: `src/youtube_mcp/{errors,config,models,validation,sanitize,storage,durations}.py`,
+  `services/{quota,cache}.py`, `providers/{base,fixture,metered,cached}.py`,
+  `intelligence/{__init__,text}.py`, `tests/conftest.py`, `tests/fixtures/*.json`, matching unit
+  and integration tests, `RN-14`.
+- Dhyan: `intelligence/{stats,similarity,playlist,recommend,engagement}.py`,
+  `services/{confirmation,discovery,playlists}.py`, `.skills/video-to-playlist/SKILL.md`,
+  matching tests, `RN-15`.
+- Yashvi: `http.py`, `auth.py`, `app.py`, `server.py`, `providers/live.py`, `services/auth.py`,
+  `tools/`, `scripts/local_check.py`, `tests/{system,live}/`, `tests/fixtures/api/`,
+  `pyproject.toml`, `.github/workflows/live-api-tests.yml`, `docs/`, `brain/` index, log and
+  notes, `RN-16`.
+
+## 12. Repository settings required by this workflow
+Ruleset `main_branch_protection` on `main`: pull request required (1 approval), the CI check
+required, force pushes and deletions blocked. Recommended additions (dismiss stale approvals on new
+commits, require conversation resolution, merge commits only, secret scanning with push
+protection, empty bypass list) and the `YOUTUBE_API_KEY` Actions secret are described in the
+Stage 3 plan and must be set by the repository owner.

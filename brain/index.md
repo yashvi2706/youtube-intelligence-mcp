@@ -7,6 +7,7 @@ Welcome to the **YouTube Video Intelligence MCP Server** Second Brain vault. Thi
 - [[stage-1-review]] — Stage 1 Retrospective: What worked, what did not, and what to change (`SB-2`)
 - [[stage-2-deliverables]] — Stage 2 Checklist, Branch/PR Log and Items Carried to Stage 3 (`SE-2`..`SE-5`, `SK-2`..`SK-4`)
 - [[stage-2-review]] — Stage 2 Retrospective: What worked, what did not, and what to change (`SB-2`)
+- [[stage-3-deliverables]] — Stage 3 Checklist and Branch/PR Log for the three implementation pull requests (`TQ-1`..`TQ-8`, `SK-4`, `SK-5`)
 
 ## 2. Areas (`brain/areas/`) — Ongoing Responsibilities
 - [[quality-and-quota-governance]] — Ongoing API Quota Budgeting (`TQ-6`), Security Auditing, and CI Gatekeeping (`TQ-5`)
@@ -27,6 +28,10 @@ Welcome to the **YouTube Video Intelligence MCP Server** Second Brain vault. Thi
 13. [[RN-12-confirmation-token-design]] — HMAC Confirmation Token, Single-Use Consumption & Human-Consent Signal (`FR-5`, `SAF-3`, `NFR-4`, `#5`, `#9`)
 14. [[RN-13-fixture-recording-and-sanitization]] — Fixture Recording, Scrubbing & Hostile-Metadata Fixtures (`NFR-6`, `NFR-7`, `TQ-5`, `#11`)
 15. [[ai-session-stage2-design]] — AI-Assisted Session Log for Stage 2 Analysis, Design Documents & Workflow (`Section 6`)
+16. [[RN-14-provider-stack-quota-and-state-implementation]] — Provider Stack, Quota Ledger and Local State as Built in Stage 3 (`NFR-1`, `NFR-2`, `NFR-10`)
+17. [[RN-15-similarity-recommendation-and-solver-implementation]] — Scoring, Recommendation, Engagement, Solver and Token as Built in Stage 3 (`FR-1`..`FR-5`, `NFR-8`)
+18. [[RN-16-live-provider-oauth-and-mcp-adapter-implementation]] — Live Provider, OAuth Flow and MCP Adapter as Built in Stage 3 (`NFR-3`, `SK-4`, `TQ-4`)
+19. [[ai-session-stage3-implementation]] — AI-Assisted Session Log for Stage 3 Implementation (`Section 6`)
 
 ## 4. Archive (`brain/archive/`) — Inactive Material
 - Currently empty.
