@@ -108,7 +108,7 @@ def test_category_match_raises_the_topic_factor_to_at_least_half():
 
 def test_200_candidates_rank_within_500_ms():
     rng = random.Random(9)
-    words = "python data model graph tree sort search cook bake music game".split()
+    words = ["python", "data", "model", "graph", "tree", "sort", "search", "cook", "bake", "music", "game"]
     cands = [
         vid(i, title=" ".join(rng.sample(words, 3)), tags=tuple(rng.sample(words, 2)),
             desc=" ".join(rng.sample(words, 5)), dur=rng.randint(60, 3000))

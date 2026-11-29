@@ -17,8 +17,8 @@ TWENTY_MIN = 1200
 
 
 def propose(stack, **overrides):
-    args = dict(topic="python tutorial", max_total_seconds=TWO_HOURS,
-                max_video_seconds=TWENTY_MIN, language="en")
+    args = {"topic": "python tutorial", "max_total_seconds": TWO_HOURS,
+                "max_video_seconds": TWENTY_MIN, "language": "en"}
     args.update(overrides)
     est = stack.estimator.estimate("propose_playlist", {"seed_video": args.get("seed_video_id")})
     with stack.ledger.session(est) as session:

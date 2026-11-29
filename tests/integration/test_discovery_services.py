@@ -55,7 +55,7 @@ def test_similar_videos_is_deterministic(make_stack):
 
 
 def test_repeat_request_is_served_from_cache_for_zero_units(stack):
-    call = lambda: discovery.find_similar_videos(stack.provider, "pybasics001", 5)  # noqa: E731
+    call = lambda: discovery.find_similar_videos(stack.provider, "pybasics001", 5)
     run(stack, "find_similar_videos", {}, call)
     _, used = run(stack, "find_similar_videos", {}, call)
     assert used == 0

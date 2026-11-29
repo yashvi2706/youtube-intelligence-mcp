@@ -48,7 +48,7 @@ def total_duration_seconds(selected: Iterable[Candidate]) -> int:
 
 def _relevance_units(relevance: float) -> int:
     bounded = max(0.0, min(1.0, float(relevance)))
-    return int(round(bounded * _RELEVANCE_SCALE)) + 1
+    return round(bounded * _RELEVANCE_SCALE) + 1
 
 
 def select_playlist(
