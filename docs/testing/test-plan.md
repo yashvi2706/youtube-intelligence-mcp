@@ -64,7 +64,8 @@ Only results that were actually observed are recorded. Add a row after every rea
 
 | Date | Commit / PR | Command | Result | Run by |
 | :--- | :--- | :--- | :--- | :--- |
-| _No Stage 3 runs recorded yet._ | | | | |
+| 2026-11-30 | Stage 4 consent and regression package based on `c27d1b5` | `python scripts/local_check.py` (Windows, Python 3.12) | Overall PASS. 588 tests passed, 3 POSIX-only skips, 2 live deselected. | Codex |
+| 2026-11-30 | Same Stage 4 baseline and runtime changes | `python scripts/local_check.py` (Ubuntu, Python 3.12) | Overall PASS. 591 tests passed, 2 live deselected. | Codex |
 
 ## 8. Failure handling
 A failing test is never edited to make it pass. If the test is right, fix the code. If a defect

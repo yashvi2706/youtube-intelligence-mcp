@@ -1,14 +1,14 @@
 # Requirements Traceability Matrix (SE-5)
 
 Chain: requirement -> GitHub issue -> design -> ADR -> code -> tests -> skill ->
-brain note. PR numbers are recorded in `brain/projects/stage-2-deliverables.md` (branch to PR
-table) so that this file does not change after merging.
+brain note. Section 6 records actual merged implementation PRs and the Stage 4 review map. Stage 2
+provenance is in `brain/projects/stage-2-deliverables.md`.
 
 Notes on numbering:
-- Issue numbers are the **actual** numbers on GitHub (#1 to #12 exist). The SRS section 6.3 used
+- The issue column uses the repository's issue references. The SRS section 6.3 used
   planned numbers (#1 to #23, PRs #101 to #107); SRS TBD-1 requires the replacement. Where the
   SRS planned a different number (for example NFR-7 as #12), this table follows GitHub.
-- A dash means no issue exists yet; open one at the start of Stage 3.
+- A dash marks requirements without a dedicated issue in the original mapping. Stage 4 issue and PR links are recorded as GitHub assigns them.
 - Stage 3 added the implementation; section 5 maps each requirement to the code and tests that
   now exist. Test results are recorded only in `docs/testing/test-plan.md` after a real run.
 
@@ -20,8 +20,8 @@ Notes on numbering:
 | FR-3 | #3 | sec 14 | 0006 | `tools/recommend_videos.py`, `intelligence/recommend.py` | TQ-1, 2, 3, 4, 6 | - | RN-03, RN-04, RN-05 |
 | FR-4 | #4 | sec 14 | 0011 | `tools/analyze_engagement.py`, `intelligence/engagement.py` | TQ-1, 2, 3, 4, 6 | - | RN-02, RN-06 |
 | FR-5 | #5 | sec 9.2, 10 | 0007, 0008 | `tools/propose_playlist.py`, `tools/confirm_create_playlist.py`, `intelligence/playlist.py` | TQ-1, 2, 3, 4, 6, SEC-4 | video-to-playlist | RN-07, RN-10, RN-12 |
-| REQ-1.7 / 1.8 | - | sec 8 | 0009 | `tools/get_video_details.py`, `resources.py` | TQ-1, 4 | video-to-playlist | RN-02 |
-| REQ-2.6 | - | sec 8 | 0009 | `resources.py` | TQ-1, 4 | - | RN-02 |
+| REQ-1.7 / 1.8 | - | sec 8 | 0009 | `tools/get_video_details.py`, `tools/resources.py` | TQ-1, 4 | video-to-playlist | RN-02 |
+| REQ-2.6 | - | sec 8 | 0009 | `tools/resources.py` | TQ-1, 4 | - | RN-02 |
 | REQ-5.5 | - | sec 8 | - | `tools/analyze_playlist.py` | TQ-1, 3 | video-to-playlist | RN-06, RN-07 |
 
 ## 2. Nonfunctional, safety and governance requirements
@@ -83,4 +83,28 @@ are replaced as SRS TBD-1 requires in the next SRS revision.
 | NFR-10 | `services/cache.py`, `providers/cached.py` | `unit/test_cache.py`, `integration/test_provider_stack.py` |
 | SK-4, SK-5 | `scripts/local_check.py`, `.skills/video-to-playlist/SKILL.md` | `test_local_check.py`, `unit/test_local_check_fetch.py`, `docs/testing/skill-evals.md` |
 
-Stage 3 GitHub issue and PR numbers are added here after the PRs exist (SRS TBD-1).
+## 6. Actual Stage 3 and Stage 4 traceability
+
+Stage 3 references below come from the merge history on GitHub `main` and the issue IDs in
+the implementation commits.
+
+| Scope | Issue | PR |
+| --- | --- | --- |
+| Stage 3 contracts, quota, storage, providers, fixtures (NFR-1, NFR-2, TQ-2) | #25 | [#29](https://github.com/yashvi2706/youtube-intelligence-mcp/pull/29) |
+| Stage 3 intelligence, services and product skill (FR-1–FR-5, SK-5) | #26 | [#30](https://github.com/yashvi2706/youtube-intelligence-mcp/pull/30) |
+| Stage 3 live provider, auth, MCP adapter, local-check (NFR-3, SK-4, TQ-5) | #27 | [#31](https://github.com/yashvi2706/youtube-intelligence-mcp/pull/31), [#32](https://github.com/yashvi2706/youtube-intelligence-mcp/pull/32) |
+| Stage 3 diagnostics and console fixes | See PR | [#33](https://github.com/yashvi2706/youtube-intelligence-mcp/pull/33) |
+
+| Stage 4 requirement | Existing issue references | Design or implementation | Evidence / skill | Brain note |
+| --- | --- | --- | --- | --- |
+| Live FR-1 to FR-5 | #1–#5 | [Demo A–F](demo-script.md) and tools in `` 1, 5 above | [MCP stdio rehearsal](../tests/system/test_stage4_rehearsal.py) and team live review | RN-04, RN-06, RN-07, RN-17 |
+| SK-5 and gated creation | #5, #9 | [ADR-0008](adr/0008-confirmation-token-and-user-consent.md), `server.py`, `services/confirmation.py` and `tools/confirm_create_playlist.py` | Stdio rehearsal, `tests/system/test_security.py`, `video-to-playlist` live | RN-10, RN-12, RN-17 |
+| SK-4 local-check live | #11, #27 | `scripts/local_check.py` | Real build, fixture tests, local server and fetch shown live | RN-01, RN-09, RN-16 |
+| SK-3 and SE-5 walkthrough | #5, #9 | [Demo H](demo-script.md#h--trace-from-design-to-verification) traces note, ADR, code and tests | `brain-query` live, [skill evaluation record](testing/skill-evals.md) | RN-12, RN-17 |
+| SE-2, SE-7, NFR-12 | #19, #27 | [User guide](user-guide.md), [API](api-reference.md), [architecture](architecture.md) | Peer review and fixture checks | RN-01, stage-4-deliverables-yashvi |
+| TQ-7, SB-2, BR-4 | #11, #12 | [Skill evaluations](testing/skill-evals.md), [retrospective](../brain/projects/stage-4-review.md) | Verified fixture results and recorded live outcomes | stage-4-review, ai-session-stage4 |
+| BR-1, BR-2, NFR-13 final release | #12 | [Workflow](stage-4-workflow.md) and [changelog](../CHANGELOG.md) | Three reviewed PRs, green CI and annotated `v0.1.0` release | stage-4-deliverables |
+
+For TBD-1, each author links the GitHub issue and actual PR allocated to their branch. Dhyan
+records the three URLs here before the release. Refer to the implementation issue and PR tables
+above when reading the planning numbers in the submitted SRS.

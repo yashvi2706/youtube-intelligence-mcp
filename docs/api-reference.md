@@ -1,167 +1,110 @@
-# MCP API Reference (v0.2 - Stage 3, matches the implementation)
+# MCP API reference v1.0
 
-Developer API specification for the 8 tools and 3 resources in SRS section 3.3 (SE-7). Written as
-the design contract in Stage 2 and synchronised with the code in Stage 3; Stage 4 publishes the
-final version. Values marked **Proposed** are choices the SRS leaves open.
-Error codes are defined in SRS section 6.4. Unit costs are from SRS section 2.5.
+The server uses JSON-RPC 2.0 over MCP stdio. Start it with `python -m youtube_mcp.server`.
+Enumerate tools and resources using `tools/list`, `resources/list` and
+`resources/templates/list`. Each tool or resource handler returns a serialized JSON body
+as MCP text. Parse the text item before reading the fields below. The SDK may also return a
+protocol or argument-validation error before the application handler runs.
 
-## 1. Conventions
-- **Transport:** MCP over stdio (JSON-RPC 2.0).
-- **Unknown fields are rejected** with `INVALID_PARAMETER` (NFR-9).
-- **Video input** (`video`): watch URL, `youtu.be` URL or an 11-character ID `[A-Za-z0-9_-]{11}`.
-- **Channel input** (`channel`): canonical channel URL, 24-character ID starting `UC`, or an
-  `@handle` of 3 to 30 characters (letters, digits, `_`, `-`, `.`). Legacy `/c/` and `/user/`
-  URLs are rejected locally.
-- **limit:** integer 1 to 25, default 10. **language:** ISO 639-1 two-letter code.
-- **Durations** in output are `MM:SS` or `HH:MM:SS`, with `duration_seconds` alongside.
+## Application response
 
-### 1.1 Success envelope (Proposed)
 ```json
 {
   "ok": true,
-  "data": { },
-  "markdown": "human-readable table",
-  "quota": { "units_consumed": 0, "cache_hit": false, "remaining_today": 9900 },
-  "untrusted_fields": ["items[].title", "items[].channel_title"]
+  "data": {},
+  "markdown": "",
+  "quota": {"units_consumed": 0, "cache_hit": false, "remaining_today": 10000},
+  "untrusted_fields": []
 }
 ```
-`cache_hit` is true when at least one lookup was served from the cache. Strings listed in
-`untrusted_fields` came from YouTube, are sanitized (ADR-0009) and must be
-treated as data, never as instructions.
 
-### 1.2 Error envelope (SRS 3.1 and 6.4)
-```json
-{
-  "ok": false,
-  "error": {
-    "code": "QUOTA_BUDGET_EXCEEDED",
-    "message": "Estimated 104 units but only 60 remain today.",
-    "retryable": false,
-    "hint": "Retry after the quota resets at the time shown in quota://status."
-  }
-}
-```
-`retryable` is true only where SRS 6.4 says "Yes". A failed call may add `details` (for example
-for `PLAYLIST_PARTIALLY_CREATED`). A bug is reported as `INTERNAL_ERROR` (not in SRS 6.4) with a
-generic message; see ADR-0012.
+`cache_hit` marks at least one cached lookup. Field paths in `untrusted_fields` identify
+sanitized external strings. Treat them as data. Application failures have `ok: false`
+and an `error` object containing `code`, `message`, `retryable` and `hint`, plus
+`details` for errors that provide additional context.
 
-## 2. Tools
-### 2.1 `get_video_details` (REQ-1.7) - read-only, API key
-| Param | Type | Rules |
-| :--- | :--- | :--- |
-| `video` | string | required; video input rules |
+## Tool inputs and quota reservation
 
-Returns `video_id`, `title`, `channel_title`, `duration`, `duration_seconds`, `category`, `tags`,
-`description` (truncated to 1,000 characters). Cost: 1 unit (0 on cache hit).
-Errors: `INVALID_VIDEO_ID`, `VIDEO_NOT_FOUND_OR_PRIVATE`, shared errors.
+| Tool | Inputs | Live quota reserved |
+| --- | --- | --- |
+| `get_video_details` | `video` | 1 |
+| `find_similar_videos` | `video`, optional `limit` | 104 |
+| `find_similar_channels` | `channel`, optional `limit` | 128 |
+| `recommend_videos` | Optional `limit` and `focus_topic` (1–100 characters) | 62, or 163 with focus |
+| `analyze_engagement` | Optional `window_days`, integer 7–730, default 90 | 50 |
+| `propose_playlist` | `topic` (1–200 characters), `max_total_minutes` (5–1440), `max_video_minutes` (1 to the total cap), `language`. Optional `seed_video`, `allow_unknown_language` (default false), `playlist_title` (1–150 characters). | 101, or 104 with seed |
+| `confirm_create_playlist` | `proposal_id` and `confirmation_token` returned by the proposal | 50 + 50 per video |
+| `analyze_playlist` | Exactly one of `proposal_id` or `playlist_id` | 0 for proposal, 2 for playlist |
 
-### 2.2 `find_similar_videos` (FR-1) - read-only, API key
-| Param | Type | Rules |
-| :--- | :--- | :--- |
-| `video` | string | required |
-| `limit` | integer | optional, 1 to 25, default 10 |
+`video` and `seed_video` accept a YouTube watch URL, short URL or 11-character video ID.
+`channel` accepts a canonical channel or handle URL, a 24-character `UC` ID or a handle of
+3–30 characters. Legacy `/c/` and `/user/` URLs are rejected. `limit` is an integer 1–25,
+default 10. `language` is an ISO 639-1 two-letter code. A proposal ID starts with `prop_`
+and has 16 hexadecimal characters after the prefix. A playlist ID contains 2–64
+letters, digits, underscores or hyphens. Cost charged may be lower than the reservation.
 
-Returns ranked `items[]`: `video_id`, `title`, `channel_title`, `duration`, `score`,
-`factors{text, category_topic, duration}`, `flags[]` (for example `missing_duration`),
-`missing_fields[]`. Cost: at most 104 units (ADR-0004); 0 when every lookup is cached. Errors as REQ-1.6.
+## Tool results
 
-### 2.3 `find_similar_channels` (FR-2) - read-only, API key
-| Param | Type | Rules |
-| :--- | :--- | :--- |
-| `channel` | string | required |
-| `limit` | integer | optional, 1 to 25, default 10 |
+- **Video details** returns `video_id`, `title`, `channel_title`, `duration`,
+  `duration_seconds`, `category`, `tags` and `description`.
+- **Similar videos** returns `seed`, `seed_missing_fields`, `candidates_considered` and
+  `items`. Each item adds `score`, `factors`, `flags` and `missing_fields` to the
+  video identification and duration fields. Factors cover text, category/topic and duration.
+- **Similar channels** returns `seed`, `candidates_considered` and ranked `items`.
+  Items include `channel_id`, `handle`, `title`, `subscriber_count` (integer, `hidden` or
+  `unknown`), formatted `avg_upload_duration` or `unknown`, `shared_topics`, `score`,
+  `factors` and `missing_fields`.
+- **Recommendations** returns `profile_size`, `profile_terms`, `candidates_considered` and
+  ranked `items`. Each video has a score and a `rationale` object with `text`,
+  `matching_terms`, `duration_fit`, `subscribed_channel` and `source_channel`.
+  Known liked and saved videos are excluded.
+- **Engagement** returns `top_channels`, `top_categories`, `trends`, `duration_preferences`,
+  `period_delta` and `timestamp_sources`. `publication_fallback` indicates publication dates
+  used where a reliable interaction time is unavailable (ADR-0011).
+- **Proposal** returns `proposal_id`, `confirmation_token`, `expires_at`, `playlist_title`,
+  `tracklist`, `total_duration`, `total_seconds`, `limit_seconds`, `creation_cost_units`,
+  `candidates_considered`, `candidates_compliant` and `confirmation_prompt`.
+  Each track has position, video ID, title, channel title, formatted duration, duration in
+  seconds and relevance. The client displays the proposal and waits for a later user turn.
+- **Creation** returns `playlist_id`, `playlist_url`, `video_ids` and `privacy` (`private`).
+  The MCP adapter requires positive form elicitation before the handler writes. The server
+  checks proposal usability, quota, consent, write access and the one-time token. Proposal TTL
+  defaults to 900 seconds. Partial creation includes `playlist_url`, `inserted_video_ids`,
+  `missing_video_ids` and `failure_code` in the error details.
+- **Playlist analysis** returns `source`, `video_count`, `total_seconds`, `mean_seconds`,
+  `median_seconds`, formatted total/mean/median, `unique_channels`,
+  `category_distribution` and `duration_buckets`. For a YouTube playlist, it reads its first
+  50 entries at most and summarizes the retrievable video metadata.
 
-Returns ranked `items[]`: `channel_id`, `handle`, `title`, `subscriber_count` or
-`"hidden"`, `avg_upload_duration`, `shared_topics[]`, `score`,
-`factors{text, topics, cadence, avg_duration}`. Cost: at most 128 units (seed 3, search 100, candidate channels 1, 20 candidate uploads, up to 4
-detail batches). The SRS planning estimate was about 123; see ADR-0012.
-Errors: `INVALID_IDENTIFIER`, `CHANNEL_NOT_FOUND`, shared errors.
+Durations are formatted as `MM:SS` or `HH:MM:SS`.
 
-### 2.4 `recommend_videos` (FR-3) - read-only, OAuth `youtube.readonly`
-| Param | Type | Rules |
-| :--- | :--- | :--- |
-| `limit` | integer | optional, 1 to 25, default 10 |
-| `focus_topic` | string | optional, 1 to 100 characters; allows one cached search (100 units) |
+## Resources
 
-Returns `items[]` with `video_id`, `title`, `channel_title`, `duration`, `score`, `rationale`
-(plain English: matching topics, duration fit, source channel). Excludes liked and saved videos.
-Cost: at most 62 units, 163 with `focus_topic` (3 sources x 10 pages, 10 playlists, 10 subscribed
-channels, detail batches).
-Errors: `REAUTH_REQUIRED`, `INSUFFICIENT_PROFILE_DATA`, shared errors.
+| URI or template | Data | Cost |
+| --- | --- | --- |
+| `youtube://video/{video_id}` | Video details | 1 |
+| `youtube://channel/{channel_id}` | Channel ID, handle, title, description, subscriber count or hidden marker, and `topic_categories` | 1 |
+| `quota://status` | `daily_limit`, `units_committed`, `units_reserved`, `units_remaining`, `pacific_date`, `resets_at` | 0 |
 
-### 2.5 `analyze_engagement` (FR-4) - read-only, OAuth `youtube.readonly`
-| Param | Type | Rules |
-| :--- | :--- | :--- |
-| `window_days` | integer | optional, 7 to 730, default 90 |
+## Authentication and common errors
 
-Returns the five views of REQ-4.3: `top_channels`, `top_categories`, `trends`,
-`duration_preferences` (mean, median, IQR, four buckets), `period_delta`; plus
-`timestamp_sources` counts (ADR-0011). Empty windows return zero counts, not an error.
-Cost: at most 50 units. Errors: `INVALID_PARAMETER`, `REAUTH_REQUIRED`, shared errors.
+For public discovery and proposal calls, configure an API key. Live public reads can fall back
+to OAuth if an API key is absent. Recommendations, engagement and private playlist reads
+require user authorisation. Use `python -m youtube_mcp.auth signin` for read access and
+`python -m youtube_mcp.auth signin --write` for creation. The analysis endpoint uses the stored
+OAuth token for playlist reads when present. See the [user guide](user-guide.md) for configuration.
 
-### 2.6 `propose_playlist` (FR-5 step 1) - read-only, API key
-| Param | Type | Rules |
-| :--- | :--- | :--- |
-| `topic` | string | required, 1 to 200 characters |
-| `max_total_minutes` | integer | required, **Proposed** 5 to 1440 |
-| `max_video_minutes` | integer | required, **Proposed** 1 to `max_total_minutes` |
-| `language` | string | required, ISO 639-1 |
-| `seed_video` | string | optional, video input rules |
-| `allow_unknown_language` | boolean | optional, default false |
-| `playlist_title` | string | optional, up to 150 characters |
+| Code | When it applies |
+| --- | --- |
+| `INVALID_PARAMETER`, `INVALID_VIDEO_ID`, `INVALID_IDENTIFIER` | Input validation |
+| `VIDEO_NOT_FOUND_OR_PRIVATE`, `CHANNEL_NOT_FOUND` | Resource unavailable |
+| `INSUFFICIENT_PROFILE_DATA` | Too little usable activity for recommendations |
+| `REAUTH_REQUIRED`, `YOUTUBE_CHANNEL_REQUIRED` | Credentials, scope or account setup |
+| `QUOTA_BUDGET_EXCEEDED`, `QUOTA_EXCEEDED` | Local quota refusal or upstream quota exhaustion |
+| `RATE_LIMITED`, `UPSTREAM_UNAVAILABLE` | Retryable upstream errors after bounded retries |
+| `NO_COMPLIANT_PLAYLIST`, `CONFIRMATION_REQUIRED`, `PROPOSAL_INVALID_OR_EXPIRED` | Playlist constraints, approval or token state |
+| `PLAYLIST_PARTIALLY_CREATED` | Playlist exists and some items failed to insert |
+| `INTERNAL_ERROR` | Unexpected application failure |
 
-Performs zero writes. Returns `proposal_id`, `confirmation_token`, `expires_at`,
-`tracklist[]` (position, `video_id`, title, channel, duration, relevance), `total_duration`,
-`creation_cost_units` (50 + 50 x N) and a confirmation prompt. Cost: at most 101 units, 104 with `seed_video`. The seed video, when given, is a candidate with
-relevance 1.0. Errors: `NO_COMPLIANT_PLAYLIST`, `INVALID_PARAMETER`, shared errors.
-
-### 2.7 `confirm_create_playlist` (FR-5 step 2) - write, gated, OAuth write scope
-| Param | Type | Rules |
-| :--- | :--- | :--- |
-| `proposal_id` | string | required |
-| `confirmation_token` | string | required |
-
-Verifies human consent (ADR-0008), then the token, expiry, single use and quota
-(50 + 50 x N units), creates a **private** playlist and inserts videos in order. Returns
-`playlist_url` and `video_ids`. Errors: `CONFIRMATION_REQUIRED`, `PROPOSAL_INVALID_OR_EXPIRED`,
-`YOUTUBE_CHANNEL_REQUIRED`, `REAUTH_REQUIRED`, `QUOTA_BUDGET_EXCEEDED`,
-`PLAYLIST_PARTIALLY_CREATED` (error `details`: `playlist_url`, `inserted_video_ids`,
-`missing_video_ids`, `failure_code`), shared errors. Order of checks: valid arguments, usable
-proposal, quota for 50 + 50 x N, user consent, write access, then the token (which is consumed
-only after write access is confirmed).
-Annotations: not read-only, not idempotent.
-
-### 2.8 `analyze_playlist` (REQ-5.5) - read-only
-| Param | Type | Rules |
-| :--- | :--- | :--- |
-| `proposal_id` | string | exactly one of `proposal_id` / `playlist_id` |
-| `playlist_id` | string | exactly one of the two; private playlists need OAuth |
-
-Returns total, mean and median duration, unique channel count, category distribution and the
-four duration buckets (under 5, 5 to under 20, 20 to under 60, 60 and over minutes). Cost: 0 for a
-proposal, about 2 units for a playlist. Errors: `PROPOSAL_INVALID_OR_EXPIRED`,
-`REAUTH_REQUIRED`, `INVALID_PARAMETER`, shared errors.
-
-## 3. Resources
-| URI | Content | Cost | Errors |
-| :--- | :--- | :--- | :--- |
-| `youtube://video/{id}` | Same payload as `get_video_details` (REQ-1.8) | 1 unit | `INVALID_VIDEO_ID`, `VIDEO_NOT_FOUND_OR_PRIVATE` |
-| `youtube://channel/{id}` | Sanitised channel metadata: ID, handle, title, description, subscribers or `"hidden"`, topics (REQ-2.6). ID must be a 24-character `UC` ID | 1 unit | `INVALID_IDENTIFIER`, `CHANNEL_NOT_FOUND` |
-| `quota://status` | `daily_limit`, `units_committed`, `units_reserved`, `units_remaining`, `pacific_date`, `resets_at` (SAF-1) | 0 | - |
-| `youtube://channel/{id}` | Channel ID, handle, title, truncated description, subscribers or hidden, topics (REQ-2.6) | 1 unit | `INVALID_IDENTIFIER`, `CHANNEL_NOT_FOUND` |
-| `quota://status` | Daily limit, committed, reserved, remaining, next reset time (SAF-1) | 0 | none |
-
-## 4. Shared errors
-`INVALID_PARAMETER`, `QUOTA_BUDGET_EXCEEDED`, `QUOTA_EXCEEDED`, `RATE_LIMITED`,
-`UPSTREAM_UNAVAILABLE` apply to every tool. Full table: SRS section 6.4.
-
-## 4. Authentication and configuration
-- Public tools (`get_video_details`, `find_similar_*`, `propose_playlist`, resources) use the API
-  key. User tools use OAuth: `youtube.readonly` by default; the write scope only after
-  `python -m youtube_mcp.auth signin --write` (needed by `confirm_create_playlist`).
-- Environment variables: `YOUTUBE_PROVIDER_MODE` (`fixture` or `live`), `YOUTUBE_API_KEY`,
-  `YOUTUBE_CLIENT_SECRET_PATH`, `YOUTUBE_TOKEN_PATH`, `YOUTUBE_DAILY_QUOTA_LIMIT`,
-  `YOUTUBE_MCP_HOME`, `YOUTUBE_CONFIRM_TTL_SECONDS`, `YOUTUBE_FIXTURES_DIR`. See `.env.example`.
-- The SDK validates tool argument types before our own validation runs, so a wrongly typed
-  argument may be rejected by the client library with its own error; every value that reaches
-  the server is validated again (NFR-9).
+See SRS section 6.4 for the requirements and [ADR-0012](adr/0012-stdlib-rest-provider-and-oauth.md)
+for implementation notes.

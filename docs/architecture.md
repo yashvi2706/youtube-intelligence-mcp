@@ -1,17 +1,19 @@
 # System Architecture and Design — YouTube Video Intelligence MCP Server
 
-Stage 2 deliverable (SE-2). Baseline: SRS v1.5.0. Diagrams use Mermaid and render on GitHub.
-Decisions behind this design are recorded in `docs/adr/` (ADR-0002 to ADR-0011); research is in
-the second brain (`brain/`). Where this document proposes values the SRS leaves open, they are
-marked **Proposed** and are confirmed or changed in Stage 3 against fixtures.
+Stage 2 deliverable (SE-2), updated in Stage 4 (WP4.2). Baseline: SRS v1.5.0. Diagrams use
+Mermaid and render on GitHub. Decisions behind this design are recorded in `docs/adr/`
+(ADR-0002 to ADR-0012). Research is in the second brain (`brain/`). Section 16 records
+design decisions and the checks that depend on the live environment.
 
 ## 1. Purpose and scope
+
 The server lets an MCP client call 8 tools and read 3 resources to discover, analyse and curate
 YouTube videos for an authorised user (FR-1 to FR-5), using only the official YouTube Data API v3.
 This document describes how the SRS requirements are realised: layers, modules, data stores,
 runtime interactions and the error model. It does not contain code.
 
 ## 2. Architectural drivers
+
 | Driver | Requirement | Design consequence |
 | :--- | :--- | :--- |
 | No YouTube calls in CI | NFR-1, NFR-6, TQ-5 | All API access behind `YouTubeProvider`; `FixtureProvider` serves recorded JSON |
@@ -24,9 +26,10 @@ runtime interactions and the error model. It does not contain code.
 | Structured errors | NFR-5, section 6.4 | One exception hierarchy mapped to the 16 SRS error codes (plus `INTERNAL_ERROR` for bugs, ADR-0012) |
 
 ## 3. System context
+
 ```mermaid
 flowchart LR
-    user([User]) --> client["AI client: Claude Desktop, MCP Inspector"]
+    user([User]) --> client["MCP client with form elicitation"]
     client -- "MCP over stdio (JSON-RPC 2.0)" --> server["YouTube Video Intelligence MCP Server"]
     server -- "HTTPS, official API only" --> yt["YouTube Data API v3"]
     server -- "OAuth 2.0 (Testing mode)" --> goauth["Google OAuth 2.0"]
@@ -35,6 +38,7 @@ flowchart LR
 ```
 
 ## 4. Layered component view
+
 ```mermaid
 flowchart TB
     subgraph L1["MCP Interface Layer"]
@@ -83,29 +87,34 @@ flowchart TB
     conf --> store
     live --> auth
 ```
-Dependency rule: the Intelligence Layer never imports a concrete provider; it receives a
-`YouTubeProvider` instance. Only `server.py` chooses `live` or `fixture` (from
-`YOUTUBE_PROVIDER_MODE`).
 
-## 5. Planned package layout (Stage 3)
+Dependency rule: the Intelligence Layer never imports a concrete provider; it receives a
+`YouTubeProvider` instance. `app.py` constructs the provider stack for the mode selected by
+`YOUTUBE_PROVIDER_MODE`.
+
+## 5. Package layout (Stage 3 implementation — final)
+
 ```
 src/youtube_mcp/
   server.py          MCP wiring and stdio entry point
-  config.py          environment loading (section 12)
-  errors.py          YouTubeMcpError hierarchy and error codes
-  models.py          VideoMetadata, ChannelMetadata, Proposal, ... (dataclasses)
+  app.py             App dispatcher; tested without the SDK
+  config.py          environment loading
+  errors.py          YouTubeMcpError hierarchy and all 16 SRS error codes
+  models.py          VideoMetadata, ChannelMetadata, Proposal, SearchHit, ...
   validation.py      ID/URL parsing and parameter validation
   sanitize.py        control-character stripping, truncation, data boundaries
   storage.py         SQLite connection (WAL), schema creation
-  resources.py       youtube://video/{id}, youtube://channel/{id}, quota://status
-  tools/             one module per MCP tool
-  intelligence/      text.py, similarity.py, recommend.py, engagement.py, playlist.py
-  services/          quota.py, cache.py, confirmation.py, auth.py
-  providers/         base.py (exists), live.py, fixture.py, metered.py, cached.py
+  http.py            stdlib urllib wrapper for live HTTP calls (ADR-0012)
+  auth.py            CLI entry point: signin, status, signout
+  durations.py       ISO 8601 duration parsing
+  tools/             one module per MCP tool (8 tools + base + resources)
+  intelligence/      text, similarity, recommend, engagement, playlist, stats
+  services/          quota, cache, confirmation, auth, discovery, playlists
+  providers/         base, live, fixture, metered, cached
 ```
-Only `providers/base.py` exists today; everything else is Stage 3 work (`docs/dev-plan.md`).
 
 ## 6. Class model
+
 ```mermaid
 classDiagram
     class YouTubeProvider {
@@ -178,10 +187,9 @@ classDiagram
     YouTubeMcpError <|-- ReauthRequired
     YouTubeMcpError <|-- ProposalInvalidOrExpired
 ```
-`get_video_metadata` and `search_videos` are the two methods that exist today in
-`providers/base.py`; they are kept so the Stage 1 smoke test remains valid (ADR-0002).
 
 ## 7. Provider contract and quota cost
+
 | Provider method | YouTube endpoint | Units | Auth |
 | :--- | :--- | :--- | :--- |
 | `get_videos` (<= 50 IDs) | `videos.list` | 1 | API key |
@@ -194,25 +202,26 @@ classDiagram
 | `list_playlist_items` | `playlistItems.list` | 1 per page | OAuth `youtube.readonly` |
 | `create_playlist` | `playlists.insert` | 50 | OAuth `youtube` write scope |
 | `add_playlist_item` | `playlistItems.insert` | 50 | OAuth `youtube` write scope |
-Costs are from SRS section 2.5. `SearchHit`, `Subscription`, `PlaylistInfo` and `PlaylistItem`
-are small dataclasses defined in `models.py` in Stage 3.
+
+Costs are from SRS section 2.5.
 
 ## 8. Tool to module to quota map
-| Tool | Feature | Main modules | Worst-case units (SRS 2.5, planning) |
+
+| Tool | Feature | Main modules | Worst-case units |
 | :--- | :--- | :--- | :--- |
 | `get_video_details` | REQ-1.7 | validation, sanitize, provider | 1 |
 | `find_similar_videos` | FR-1 | similarity, text, provider, cache | ~104 |
-| `find_similar_channels` | FR-2 | similarity, text, provider, cache | ~123 |
-| `recommend_videos` | FR-3 | recommend, text, auth, provider | ~160 |
-| `analyze_engagement` | FR-4 | engagement, auth, provider | ~60 |
-| `propose_playlist` | FR-5 step 1 | playlist, similarity, confirmation | ~103 |
-| `confirm_create_playlist` | FR-5 step 2 | confirmation, auth, provider | 50 + 50 x N |
+| `find_similar_channels` | FR-2 | similarity, text, provider, cache | ~128 (ADR-0012) |
+| `recommend_videos` | FR-3 | recommend, text, auth, provider | ~62 (163 with focus_topic) |
+| `analyze_engagement` | FR-4 | engagement, auth, provider | ~50 |
+| `propose_playlist` | FR-5 step 1 | playlist, similarity, confirmation | ~101 (104 with seed) |
+| `confirm_create_playlist` | FR-5 step 2 | confirmation, auth, provider | 50 + 50 × N |
 | `analyze_playlist` | REQ-5.5 | playlist, auth (private only) | 0 for a proposal, ~2 for a playlist |
-Estimates are the SRS planning numbers; the estimator (ADR-0004) computes the exact worst case
-per request before any call.
 
 ## 9. Runtime behaviour
+
 ### 9.1 find_similar_videos (FR-1)
+
 ```mermaid
 sequenceDiagram
     participant C as AI client
@@ -242,7 +251,9 @@ sequenceDiagram
         end
     end
 ```
+
 ### 9.2 Propose and confirm a playlist (FR-5)
+
 ```mermaid
 sequenceDiagram
     participant U as User
@@ -259,6 +270,10 @@ sequenceDiagram
     C->>U: show proposal and ask for confirmation
     U-->>C: explicit yes (user turn)
     C->>T: confirm_create_playlist(proposal ID, token)
+    T->>C: Elicit form confirmation
+    C->>U: Show confirmation form
+    U-->>C: Accept or decline
+    C-->>T: Return form result
     T->>T: verify user confirmation signal (ADR-0008)
     T->>K: consume(proposal ID, token)
     alt token invalid, expired or used
@@ -277,12 +292,15 @@ sequenceDiagram
         end
     end
 ```
+
 ### 9.3 OAuth re-authorisation
+
 A missing, expired or revoked token raises `ReauthRequired` (code `REAUTH_REQUIRED`). The tool
 returns the structured error with a hint to re-run the sign-in command; the server never opens a
 browser from inside a tool call. Tokens in Testing mode last 7 days (ADR-0010).
 
 ## 10. FR-5 state model
+
 ```mermaid
 stateDiagram-v2
     [*] --> Idle
@@ -296,9 +314,11 @@ stateDiagram-v2
     PartiallyCreated --> [*]
     Rejected --> [*]
 ```
+
 Matches SRS Appendix B.2. A token is consumed immediately before the first write.
 
 ## 11. Data model (local SQLite, WAL mode)
+
 ```mermaid
 erDiagram
     QUOTA_LEDGER {
@@ -331,50 +351,66 @@ erDiagram
     }
     PROPOSAL ||--|{ PROPOSAL_ITEM : contains
 ```
+
 Rationale and alternatives: ADR-0005 and `[[RN-11-quota-ledger-and-cache-storage-design]]`.
 The OAuth token file and the signing secret are separate files outside the repository with
-owner-only permissions (ADR-0010). Cached payloads contain public video metadata only; user
+owner-only permissions on POSIX (ADR-0010). Cached payloads contain public video metadata only; user
 profile data cached for 1 hour is stored in the same table with `kind = profile` and is never
 logged (NFR-10).
 
 ## 12. Configuration (environment variables)
+
 | Variable | Meaning | Default |
 | :--- | :--- | :--- |
 | `YOUTUBE_PROVIDER_MODE` | `fixture` or `live` | `fixture` |
 | `YOUTUBE_API_KEY` | API key for public tools | none |
 | `YOUTUBE_CLIENT_SECRET_PATH` | OAuth client file, outside the repo | none |
-| `YOUTUBE_TOKEN_PATH` | OAuth token file, outside the repo | none |
+| `YOUTUBE_TOKEN_PATH` | OAuth token file, outside the repo | `~/.youtube-mcp/token.json` |
 | `YOUTUBE_DAILY_QUOTA_LIMIT` | Daily budget in units | `10000` |
-| `YOUTUBE_MCP_HOME` (**Proposed**) | State directory for SQLite and signing secret | per-user data dir |
-| `YOUTUBE_CONFIRM_TTL_SECONDS` (**Proposed**) | Proposal lifetime | `900` |
-The first five exist in `.env.example`; the last two are added in Stage 3.
+| `YOUTUBE_MCP_HOME` | State directory for SQLite and signing secret | `~/.youtube-mcp` |
+| `YOUTUBE_CONFIRM_TTL_SECONDS` | Proposal lifetime | `900` |
+| `YOUTUBE_FIXTURES_DIR` | Custom fixture directory for tests | source checkout `tests/fixtures/` |
 
 ## 13. Error model
+
 `YouTubeMcpError` carries `code`, `message`, `retryable` and `hint`. Every code in SRS 6.4
 has exactly one subclass; tools never let a raw exception escape (NFR-5). The response envelope
 for failures is `{"ok": false, "error": {"code", "message", "retryable", "hint"}}`
-(`docs/api-reference.md`). Mapping from YouTube reasons: `quotaExceeded` to `QUOTA_EXCEEDED`;
-`youtubeSignupRequired` to `YOUTUBE_CHANNEL_REQUIRED`; HTTP 429 after 3 backoff retries to
-`RATE_LIMITED`; persistent 5xx to `UPSTREAM_UNAVAILABLE`; `invalid_grant` or a missing token to
-`REAUTH_REQUIRED`; a missing video in a `videos.list` response to `VIDEO_NOT_FOUND_OR_PRIVATE`.
+(`docs/api-reference.md`). Mapping from YouTube reasons: `quotaExceeded` → `QUOTA_EXCEEDED`;
+`youtubeSignupRequired` → `YOUTUBE_CHANNEL_REQUIRED`; HTTP 429 after 3 backoff retries →
+`RATE_LIMITED`; persistent 5xx → `UPSTREAM_UNAVAILABLE`; `invalid_grant` or missing token →
+`REAUTH_REQUIRED`; missing video in `videos.list` response → `VIDEO_NOT_FOUND_OR_PRIVATE`.
 
 ## 14. Per-feature design summary
+
 | Feature | Design |
 | :--- | :--- |
 | FR-1 | Seed details, 50 latest uploads of the seed channel and at most one cached keyword search give candidates; score = text 0.60 + category/topic 0.25 + duration 0.15 (ADR-0006) |
-| FR-2 | Candidate channels from one cached search; score = text 0.50 + shared topics 0.30 + cadence 0.10 + average duration 0.10 (ADR-0006) |
+| FR-2 | Candidate channels from one cached search; score = text 0.50 + shared topics 0.30 + cadence 0.10 + average duration 0.10 (ADR-0006). Worst-case 128 units, not 123 (ADR-0012) |
 | FR-3 | Profile of terms, topics and duration range from likes, subscriptions and playlists; candidates from subscribed channels' uploads; exclude liked/saved videos |
-| FR-4 | Five views over the current and previous window; timestamp source per ADR-0011 (**Proposed**, TBD-3) |
-| FR-5 | Hard filters, then bounded knapsack selection (ADR-0007), then token (ADR-0008); writes only after confirmation |
+| FR-4 | Five views over the current and previous window; timestamp sources show the action-time and publication-time fallback counts (ADR-0011) |
+| FR-5 | Hard filters, then bounded knapsack selection (ADR-0007), then HMAC token (ADR-0008); writes only after positive MCP form elicitation and token validation |
 
 ## 15. Requirement-to-design traceability
+
 Full matrix: `docs/traceability.md`. Highlights: NFR-1 to sections 4 and 7; NFR-2 to sections 8
 and 11; NFR-3 to 9.3 and 12; NFR-4 to the Sanitizer in sections 4 and 6 (ADR-0009); NFR-5 to
 section 13; NFR-10 to sections 4 and 11; SAF-2 and SAF-3 to sections 9.2 and 10.
 
-## 16. Open design questions (to resolve in Stage 3)
-1. TBD-3: do liked-video entries carry a usable like time? (ADR-0011)
-2. Which MCP confirmation mechanism does the demo client support? (ADR-0008, DEP-2)
-3. Windows cannot enforce POSIX `0600`; the Windows protection for token files is verified in a
-   Stage 3 spike (ADR-0010).
-4. Final scoring weights are tuned against fixtures; the SRS fixes only their order.
+## 16. Stage 4 decisions and live checks
+
+- **MCP transport and consent (DEP-2).** The adapter runs over stdio with the official MCP Python
+  SDK. A later human approval and positive form elicitation are required for MCP playlist writes.
+  Unknown or failed elicitation denies the write. The integration rehearsal verifies decline,
+  approval and replay over the wire. The demo checklist verifies the selected AI client.
+- **Activity timestamps (TBD-3).** The live liked-videos request uses `videos.list(myRating=like)`.
+  Its payload is a video resource, so the implementation uses the video publication date for
+  likes without an action timestamp. Show `timestamp_sources` during review and record the
+  observed result. Subscriptions and playlist items carry their own timestamps when available.
+  [YouTube videos.list reference](https://developers.google.com/youtube/data/reference/rest/v3/videos/list)
+- **Credential storage (NFR-3, SEC-1).** POSIX files use owner-only permissions. On Windows the
+  account must use a private directory and verify its inherited ACL. Record that check during
+  preflight. The Windows automated run skips POSIX mode-bit assertions.
+- **Scoring and quota.** The implemented scoring weights are in section 14 and tested with
+  fixtures. Quota reservations in section 8 come from `services/quota.py`, including 128 units
+  for `find_similar_channels` (ADR-0012).

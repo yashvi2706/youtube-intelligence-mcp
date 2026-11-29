@@ -17,6 +17,7 @@ All runs of `brain-ingest`, `brain-refine`, and `brain-query` are recorded chron
 | `RUN-011` | 2026-11-28 | `brain-ingest` | Raj | [[RN-14-provider-stack-quota-and-state-implementation]] | see [[stage-3-deliverables]] | PASS |
 | `RUN-012` | 2026-11-28 | `brain-ingest` | Dhyan | [[RN-15-similarity-recommendation-and-solver-implementation]] | see [[stage-3-deliverables]] | PASS |
 | `RUN-013` | 2026-11-28 | `brain-ingest` | Yashvi | [[RN-16-live-provider-oauth-and-mcp-adapter-implementation]] | see [[stage-3-deliverables]] | PASS |
+| `RUN-014` | 2026-11-29T20:10:23Z | `brain-query` | Codex | [[RN-12-confirmation-token-design]], [[RN-17-stage4-demo-and-release]], [[stage-4-review]] | #5, #9 | PASS |
 
 Notes:
 - RUN-008 to RUN-010 were drafted in an AI-assisted session ([[ai-session-stage2-design]]) and
