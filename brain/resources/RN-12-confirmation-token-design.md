@@ -24,16 +24,16 @@ prs: []
   token, so a leaked database does not leak usable tokens.
 - Expiry: a short lifetime (default 15 minutes) limits the window for misuse; clock reads use
   one function so tests can fake time.
-- Human consent: use the client's user-confirmation feature (MCP elicitation) when available;
-  otherwise rely on the client's per-tool approval dialog by declaring the tool as a write tool.
-  A free-text "yes" parameter is not proof because the model can supply it.
+- Human consent: Stage 4 requires a positive response to the MCP form elicitation, following
+  the user's later-turn approval. The token and tool annotation cannot carry consent. An
+  unavailable or failed elicitation denies the write. See [[RN-17-stage4-demo-and-release]].
 - Prompt injection can only influence what the model says; it cannot approve a dialog the
   client shows to the user, which is why the consent signal sits outside model-controlled text.
 
 ## 2. Architectural & Requirement Impact
 - Defines the contract tested in SEC-4 and TQ-3 for FR-5; implemented by
   `services/confirmation.py` (`docs/architecture.md` sections 6, 9.2, 10); decision in ADR-0008.
-- Risk DEP-2 (client must support multi-turn confirmation) is handled by a Stage 3 spike.
+- Risk DEP-2 is verified against the selected live client at review preflight.
 
 ## 3. Connected Brain Nodes
 - Source notes: [[RN-10-prompt-injection-mitigation]], [[RN-07-playlist-constraint-satisfaction]]

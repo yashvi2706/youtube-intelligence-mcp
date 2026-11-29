@@ -41,8 +41,8 @@ endpoints, all plain REST calls to the official API.
   `tests/unit/test_auth.py`.
 - Live behaviour that fixtures cannot prove (the uploads convention, real error bodies) is
   covered by the scheduled live workflow (at most 500 units per run).
-- ADR-0003 (SDK choice and version pin) and ADR-0008 (consent mechanism) stay Proposed until the
-  spike results in `docs/testing/spike-procedures.md` are recorded.
+- ADR-0003 and ADR-0008 record the adopted stdio and elicitation decisions. The Stage 4
+  protocol rehearsal covers both, and the demo checklist covers the selected live client.
 
 ## Brain Citations
 - [[RN-02-youtube-data-api-v3-endpoints]]

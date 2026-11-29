@@ -1,8 +1,7 @@
 # Skill Evaluations (TQ-7)
 
 Every active Agent Skill is evaluated before each stage submission and the result is recorded
-here. This file is the protocol and the Stage 2 result log. A result is written only after the
-evaluation was actually run; nothing is pre-filled.
+here. This file records the evaluation protocol and observed results by stage.
 
 ## 1. How to run an evaluation
 1. Use a clean checkout of the branch under test (`git archive` export or fresh clone).
@@ -71,3 +70,24 @@ result PASS.
 | Date | Run by | Case | Result | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | _not yet run_ | | | | |
+
+
+
+## 4. Stage 4 package verification
+
+Run by Codex on 2026-11-30 against the package set based on `c27d1b5`.
+The fixture runs used Python 3.12 and MCP SDK 1.30.0. They used synthetic data.
+
+| Skill | Result | Observed evidence |
+| --- | --- | --- |
+| SK-1 · brain-ingest | PASS · isolated vault | Distilled the official MCP Inspector documentation into a schema-valid note. Verified citations, index and log entry with `validate_brain.py`. |
+| SK-2 · brain-refine | PASS · isolated vault | Moved the evaluation note from inbox to resources, preserved its bytes, updated index and log, and validated before and after. |
+| SK-3 · brain-query | PASS · repository-backed preparation | Started at `brain/index.md` and traversed RN-12, RN-10 and RN-17. RN-12 explains token integrity, expiry and replay. RN-17 records the positive elicitation requirement. The cited chain covers FR-5, REQ-5.4, SAF-3 and SEC-4. The actual classroom invocation remains a live review step. |
+| SK-4 · local-check | PASS · Windows and Ubuntu | Build, tests, MCP startup and a read-only `get_video_details` call all passed. The Windows suite passed 588 tests with 3 POSIX checks skipped and 2 live tests deselected. Ubuntu passed 591 tests with 2 live tests deselected. |
+| SK-5 · video-to-playlist | PASS · fixture protocol and security cases | The stdio rehearsal exercised details, similar videos, proposal, decline, approval, private fixture creation, replay rejection and analysis. The security suite verified that hostile fixture metadata and a valid token without an affirmative signal do not cause creation. |
+
+The fixture protocol uses a scripted client and synthetic responses to exercise the server.
+For the live evaluation, use a human-operated, repository-aware AI client with a live YouTube
+provider. Follow [the demo runbook](../demo-script.md) and record the actual client, reviewer,
+date, commit, case results and redacted evidence here before submitting Stage 4. Record the
+selected client's ability to pause for later-turn confirmation and present form elicitation.

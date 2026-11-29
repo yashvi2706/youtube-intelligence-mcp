@@ -9,6 +9,10 @@ Welcome to the **YouTube Video Intelligence MCP Server** Second Brain vault. Thi
 - [[stage-2-review]] — Stage 2 Retrospective: What worked, what did not, and what to change (`SB-2`)
 - [[stage-3-deliverables]] — Stage 3 Checklist and Branch/PR Log for the three implementation pull requests (`TQ-1`..`TQ-8`, `SK-4`, `SK-5`)
 
+- [[stage-4-deliverables]] — Stage 4 live review and release (WP4.3, WP4.4)
+- [[stage-4-deliverables-yashvi]] — User documentation and example prompts (WP4.1)
+- [[stage-4-review]] — Stage 4 retrospective and evidence (SB-2)
+
 ## 2. Areas (`brain/areas/`) — Ongoing Responsibilities
 - [[quality-and-quota-governance]] — Ongoing API Quota Budgeting (`TQ-6`), Security Auditing, and CI Gatekeeping (`TQ-5`)
 
@@ -32,6 +36,9 @@ Welcome to the **YouTube Video Intelligence MCP Server** Second Brain vault. Thi
 17. [[RN-15-similarity-recommendation-and-solver-implementation]] — Scoring, Recommendation, Engagement, Solver and Token as Built in Stage 3 (`FR-1`..`FR-5`, `NFR-8`)
 18. [[RN-16-live-provider-oauth-and-mcp-adapter-implementation]] — Live Provider, OAuth Flow and MCP Adapter as Built in Stage 3 (`NFR-3`, `SK-4`, `TQ-4`)
 19. [[ai-session-stage3-implementation]] — AI-Assisted Session Log for Stage 3 Implementation (`Section 6`)
+
+20. [[RN-17-stage4-demo-and-release]] — Stage 4 protocol rehearsal and human approval (FR-5, SK-5)
+21. [[ai-session-stage4]] — AI-assisted Stage 4 preparation (BR-4)
 
 ## 4. Archive (`brain/archive/`) — Inactive Material
 - Currently empty.

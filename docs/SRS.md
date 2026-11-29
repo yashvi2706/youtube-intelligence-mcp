@@ -19,3 +19,9 @@ PDF wins.
 
 Known differences between the SRS and the repository are tracked in `docs/adr/` (for example
 ADR-0001 on the `.skills/` folder name) and in `docs/traceability.md`.
+
+The [actual issue and PR register](traceability.md#6-actual-stage-3-and-stage-4-traceability)
+supplements the submitted PDF's `6.3 planning numbers (TBD-1). The scheduled live workflow
+and its quota limit are in the [test plan](testing/test-plan.md#4-scheduled-live-workflow) (TBD-2).
+The implemented timestamp fallback and the live evidence to record are in
+[architecture `16](architecture.md#16-stage-4-decisions-and-live-checks) (TBD-3).

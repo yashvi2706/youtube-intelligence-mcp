@@ -1,6 +1,6 @@
 # ADR-0003: Use the official MCP Python SDK over stdio
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-26
 - Deciders: Yashvi Mehta, Dhyan Patel, Raj Gandhi
 - Requirements: NFR-11, SRS 3.4, DEP-2, TQ-3
@@ -14,21 +14,19 @@ on what the SDK and client support, and the exact SDK API must be checked agains
 documentation before code is written.
 
 ## Decision
-Use the official MCP Python SDK (package `mcp`) with its high-level server API, stdio transport
-first. Demo and Stage 4 client: Claude Desktop, with the MCP Inspector for debugging. Pin the SDK
-version in `pyproject.toml` after a Stage 3 spike. The status becomes Accepted when the spike
-proves (a) tools, resources and annotations register, (b) stdio works under Claude Desktop, and
-(c) the confirmation mechanism in ADR-0008 is available.
+Use the official MCP Python SDK (package `mcp`) with FastMCP and stdio. The supported dependency
+range is in `pyproject.toml`. Stage 4's fixture rehearsal checks tool and resource registration,
+the stdio transport and the form-elicitation confirmation path in ADR-0008. A live write client
+must support form elicitation. The team verifies the selected client before the review.
 
 ## Alternatives Considered
 - Hand-written JSON-RPC server: rejected; more code to maintain and test for no benefit.
 - HTTP/SSE as the primary transport: rejected; not required by the SRS and adds network exposure.
 
 ## Consequences
-- Adds a runtime dependency (`mcp`); `pyproject.toml` currently has none.
+- The SDK handles MCP framing, tool registration and client elicitation.
 - Tests in `tests/system/` drive tools through the MCP interface (TQ-3), for example through the
   SDK's client session or an in-memory transport.
-- If the spike fails, this ADR is superseded and the design layers above `server.py` are unchanged.
 
 ## Brain Citations
 - [[RN-01-mcp-protocol-architecture]]

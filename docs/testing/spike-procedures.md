@@ -41,3 +41,13 @@ Data API documentation while signed in as a test user (about 3 quota units in to
    exist. Expect only the video's own publication date; confirm.
 4. Record yes/no for each question. If liked-video action timestamps are unavailable, ADR-0011
    keeps the documented fallback (video publication date, flagged in the output per REQ-4.2).
+
+
+
+## Stage 4 status
+
+The real stdio fixture rehearsal verifies the adopted SDK and form elicitation (ADR-0003 and
+ADR-0008). A client without an affirmative elicitation signal cannot create a playlist over MCP.
+Follow the [Stage 4 preflight](../demo-checklist.md) for the chosen human-operated AI client,
+Windows credential directory ACL and live timestamp evidence. Capture the observed results in
+the Stage 4 review note.
