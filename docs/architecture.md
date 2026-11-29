@@ -21,7 +21,7 @@ runtime interactions and the error model. It does not contain code.
 | No unconfirmed writes | SAF-2, SAF-3, REQ-5.3/5.4 | Two-step propose/confirm with signed single-use token |
 | Least privilege | NFR-3, SEC-1 | Read tools request `youtube.readonly`; write scope only on confirm |
 | Determinism | REQ-1.5, NFR-8 | Pure-Python scoring, stable tie-breaks, no randomness in ranking |
-| Structured errors | NFR-5, section 6.4 | One exception hierarchy mapped to the 15 SRS error codes |
+| Structured errors | NFR-5, section 6.4 | One exception hierarchy mapped to the 16 SRS error codes (plus `INTERNAL_ERROR` for bugs, ADR-0012) |
 
 ## 3. System context
 ```mermaid

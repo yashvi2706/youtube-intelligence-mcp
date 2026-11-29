@@ -50,8 +50,11 @@ def test_server_step_skips_when_entry_point_missing(monkeypatch: pytest.MonkeyPa
     assert result.number == 3
 
 
-def test_fetch_step_is_never_reported_as_pass() -> None:
-    assert local_check.step_fetch().status == local_check.SKIP
+def test_fetch_step_skips_when_server_module_is_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(local_check, "_server_module_exists", lambda: False)
+    result = local_check.step_fetch()
+    assert result.status == local_check.SKIP
+    assert result.number == 4
 
 
 def test_main_returns_nonzero_when_a_step_fails(capsys: pytest.CaptureFixture[str]) -> None:

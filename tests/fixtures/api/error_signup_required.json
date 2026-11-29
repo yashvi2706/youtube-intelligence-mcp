@@ -1,0 +1,12 @@
+{
+ "error": {
+  "code": 403,
+  "message": "no channel",
+  "errors": [
+   {
+    "reason": "youtubeSignupRequired",
+    "domain": "youtube.api"
+   }
+  ]
+ }
+}

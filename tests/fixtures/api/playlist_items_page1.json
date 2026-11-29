@@ -1,0 +1,21 @@
+{
+ "nextPageToken": "PAGE2",
+ "items": [
+  {
+   "snippet": {
+    "publishedAt": "2026-10-02T08:00:00Z"
+   },
+   "contentDetails": {
+    "videoId": "pybasics001"
+   }
+  },
+  {
+   "snippet": {
+    "publishedAt": "2026-10-03T08:00:00Z"
+   },
+   "contentDetails": {
+    "videoId": "pybasics002"
+   }
+  }
+ ]
+}

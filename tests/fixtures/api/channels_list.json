@@ -1,0 +1,43 @@
+{
+ "kind": "youtube#channelListResponse",
+ "items": [
+  {
+   "id": "UCCodeCraftPythonxxxxxxx",
+   "snippet": {
+    "title": "CodeCraft Python",
+    "description": "python tutorials",
+    "customUrl": "@codecraftpython"
+   },
+   "statistics": {
+    "subscriberCount": "120000",
+    "hiddenSubscriberCount": false
+   },
+   "topicDetails": {
+    "topicCategories": [
+     "https://en.wikipedia.org/wiki/Computer_programming"
+    ]
+   },
+   "contentDetails": {
+    "relatedPlaylists": {
+     "uploads": "UUCodeCraftPythonxxxxxxx"
+    }
+   }
+  },
+  {
+   "id": "UCNeuralNetsWeeklyxxxxxx",
+   "snippet": {
+    "title": "Neural Nets Weekly",
+    "description": "deep learning",
+    "customUrl": "@neuralnetsweekly"
+   },
+   "statistics": {
+    "hiddenSubscriberCount": true
+   },
+   "contentDetails": {
+    "relatedPlaylists": {
+     "uploads": "UUNeuralNetsWeeklyxxxxxx"
+    }
+   }
+  }
+ ]
+}
