@@ -5,8 +5,8 @@ to ``App.dispatch`` (see ``app.py``). All behaviour (validation, quota, sanitisa
 confirmation) lives in ``App`` and is tested without the SDK.
 
 Confirmation (ADR-0008): ``confirm_create_playlist`` first asks the user through MCP elicitation
-when the client supports it. If the client cannot elicit, the tool is annotated as a write tool
-so the client's own approval dialog is the gate.
+and requires a positive response. If the client cannot elicit, the write is refused.
+The write annotation informs clients about side effects.
 
 Run with ``python -m youtube_mcp.server`` (stdio). Only protocol messages may go to stdout;
 diagnostics go to stderr.
@@ -102,14 +102,14 @@ def build_server(app: App | None = None) -> FastMCP:
     async def confirm_create_playlist(
         proposal_id: str, confirmation_token: str, ctx: Context
     ) -> str:
-        verdict: bool | None = None
+        verdict = False
         prompt = app.confirmation_prompt(proposal_id)
         if prompt is not None:
             try:
                 answer = await ctx.elicit(message=prompt, schema=_Confirm)
                 verdict = answer.action == "accept" and bool(answer.data.confirm)
-            except Exception:  # noqa: BLE001 - the client does not support elicitation
-                verdict = None
+            except Exception:  # noqa: BLE001 - missing or failed elicitation denies consent
+                verdict = False
         return app.dispatch_json(
             "confirm_create_playlist",
             _pack(proposal_id=proposal_id, confirmation_token=confirmation_token),

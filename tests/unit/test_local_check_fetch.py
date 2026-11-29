@@ -16,7 +16,7 @@ sys.modules["local_check_fetch_under_test"] = local_check
 _spec.loader.exec_module(local_check)
 
 FAKE_SERVER = r'''
-import json, sys
+import json, pathlib, sys
 MODE = sys.argv[1]
 GOOD = {"ok": True, "data": {"video_id": "pybasics001", "title": "Python"},
         "untrusted_fields": ["title"]}
@@ -45,6 +45,8 @@ for line in sys.stdin:
         print("noise that is not json", flush=True)
         print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {
             "content": [{"type": "text", "text": json.dumps(envelope)}]}}), flush=True)
+if len(sys.argv) > 2:
+    pathlib.Path(sys.argv[2]).write_text("closed", encoding="utf-8")
 '''
 
 
@@ -55,8 +57,10 @@ def fake(tmp_path, mode):
 
 
 def test_fetch_passes_against_a_well_behaved_server(tmp_path):
-    result = local_check.step_fetch(command=fake(tmp_path, "ok"), timeout=20)
+    marker = tmp_path / "shutdown.txt"
+    result = local_check.step_fetch(command=[*fake(tmp_path, "ok"), str(marker)], timeout=20)
     assert result.status == local_check.PASS and result.number == 4
+    assert marker.read_text(encoding="utf-8") == "closed"
 
 
 def test_fetch_fails_when_the_tool_returns_an_error(tmp_path):

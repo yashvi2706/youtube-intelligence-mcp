@@ -32,6 +32,7 @@ SKIP = "SKIP"
 SERVER_MODULE = "youtube_mcp.server"
 SERVER_START_SECONDS = 3
 FETCH_TIMEOUT_SECONDS = 30
+SERVER_SHUTDOWN_SECONDS = 5
 FETCH_VIDEO_ID = "pybasics001"  # a synthetic video in tests/fixtures
 PROTOCOL_VERSION = "2024-11-05"
 
@@ -98,6 +99,15 @@ def _fixture_env(home: str) -> dict[str, str]:
     return env
 
 
+def _stop_server(proc: subprocess.Popen[str]) -> None:
+    """Close stdio and let the server release its state before removing the temp directory."""
+    try:
+        proc.communicate(timeout=SERVER_SHUTDOWN_SECONDS)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.communicate()
+
+
 def step_server() -> StepResult:
     name = "Start local MCP server"
     if not _server_module_exists():
@@ -117,8 +127,7 @@ def step_server() -> StepResult:
         try:
             proc.wait(timeout=SERVER_START_SECONDS)
         except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.communicate()
+            _stop_server(proc)
             return StepResult(3, name, PASS, f"server stayed up for {SERVER_START_SECONDS}s")
         _, err = proc.communicate()
         return StepResult(3, name, FAIL, f"exited early with code {proc.returncode}: {_tail(err)}")
@@ -191,8 +200,7 @@ def call_tool_over_mcp(
         response = _read_response(proc, 2)
     finally:
         watchdog.cancel()
-        proc.kill()
-        proc.wait()
+        _stop_server(proc)
     if "error" in response:
         raise RuntimeError(f"protocol error: {response['error']}")
     result = response.get("result")
