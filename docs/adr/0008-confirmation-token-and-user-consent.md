@@ -1,6 +1,6 @@
 # ADR-0008: Signed single-use confirmation token plus a human-consent signal
 
-- Status: Proposed
+- Status: Accepted (revised in Stage 4)
 - Date: 2026-11-26
 - Deciders: Yashvi Mehta, Dhyan Patel, Raj Gandhi
 - Requirements: FR-5, REQ-5.3, REQ-5.4, SAF-3, NFR-4, SEC-4, DEP-2
@@ -20,13 +20,14 @@ The token therefore protects integrity, and a separate signal must prove a human
    compares in constant time, checks expiry (default 15 minutes) and consumes it with one
    conditional database update immediately before the first write.
 2. **Human consent** (REQ-5.4a): `confirm_create_playlist` first asks the user through the MCP
-   user-confirmation mechanism of the client (elicitation) when the client supports it. If the
-   client does not, the tool is declared as a non-read-only, non-idempotent write tool so that
-   the client's own tool-approval dialog is the human gate. The tool never accepts a free-text
-   "user said yes" parameter as proof.
+   form elicitation mechanism after the client displays the proposal and the user approves it in
+   a later turn. The adapter accepts an elicitation response with the confirm field set to true.
+   A decline, cancellation, or unavailable elicitation denies the write. The write annotations
+   describe side effects and cannot carry evidence of a human decision. A trusted local adapter
+   can pass an explicit consent signal from its own human interaction.
 3. No untrusted text is ever placed in a field the model treats as an instruction (ADR-0009).
-4. Stage 3 starts with a spike on the demo client (ADR-0003) to confirm which mechanism applies
-   and records the result here; the status becomes Accepted then.
+4. Stage 4 exercises the elicitation path through a real stdio session with synthetic data.
+   The team confirms the selected review client's human prompt before granting live write scope.
 
 ## Alternatives Considered
 - Token only: rejected; does not prove a human was involved.

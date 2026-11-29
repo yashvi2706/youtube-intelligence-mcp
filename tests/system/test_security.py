@@ -196,11 +196,15 @@ def test_confirmation_token_appears_only_in_the_propose_response(app):
     assert token in json.dumps(proposal)
 
 
-def test_confirming_without_a_consent_mechanism_still_needs_the_real_token(app):
+def test_confirming_with_a_valid_token_still_requires_a_human_signal(app):
     proposal = app.dispatch("propose_playlist", PROPOSE)["data"]
-    wrong = app.dispatch("confirm_create_playlist",
-                         {"proposal_id": proposal["proposal_id"], "confirmation_token": "1.2"})
-    assert wrong["ok"] is False and not WRITES & set(app.inner.calls)
+    args = {key: proposal[key] for key in ("proposal_id", "confirmation_token")}
+
+    for consent in (None, lambda prompt: None):
+        result = app.dispatch("confirm_create_playlist", args, consent=consent)
+        assert result["error"]["code"] == "CONFIRMATION_REQUIRED"
+        assert not WRITES & set(app.inner.calls)
+        assert app.confirmation.get(proposal["proposal_id"]).used is False
 
 
 # ---- SEC-5: personal data ----

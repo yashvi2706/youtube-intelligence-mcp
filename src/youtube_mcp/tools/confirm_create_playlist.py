@@ -49,7 +49,7 @@ def confirmation_prompt(proposal: Any) -> str:
 def run(app: Any, args: dict[str, Any], consent: ConsentFn | None) -> ToolResult:
     proposal = app.playlists.load_usable(args["proposal_id"])
     verdict = consent(confirmation_prompt(proposal)) if consent is not None else None
-    if verdict is False:
+    if verdict is not True:
         raise ConfirmationRequired("The user has not confirmed creating this playlist.")
     created = app.playlists.create(args["proposal_id"], args["confirmation_token"])
     data = {
@@ -66,7 +66,8 @@ SPEC = ToolSpec(
     name="confirm_create_playlist",
     description="Step 2 of playlist creation. WRITES to the user's YouTube account: creates a "
     "private playlist from a proposal. Call ONLY after the user has explicitly confirmed the "
-    "proposal in their own message. Needs the proposal_id and confirmation_token from "
+    "proposal in their own message and approves the MCP confirmation prompt. Needs the proposal_id "
+    "and confirmation_token from "
     "propose_playlist and the Google write scope. Costs 50 + 50 x N quota units.",
     input_schema={
         "type": "object",
