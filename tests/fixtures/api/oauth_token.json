@@ -1,0 +1,6 @@
+{
+ "access_token": "fake-access-token-for-tests",
+ "expires_in": 3600,
+ "scope": "https://www.googleapis.com/auth/youtube.readonly",
+ "token_type": "Bearer"
+}

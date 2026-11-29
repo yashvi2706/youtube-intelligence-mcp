@@ -1,0 +1,12 @@
+{
+ "error": {
+  "code": 401,
+  "message": "auth",
+  "errors": [
+   {
+    "reason": "authError",
+    "domain": "global"
+   }
+  ]
+ }
+}

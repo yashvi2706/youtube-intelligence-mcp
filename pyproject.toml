@@ -9,7 +9,11 @@ version = "0.1.0"
 description = "YouTube Video Intelligence MCP Server"
 readme = "AGENTS.md"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "mcp>=1.0,<2",
+    "mcp>=1.9.0",
+    "pydantic>=2.0",
+]
 
 [project.optional-dependencies]
 dev = [
@@ -17,8 +21,19 @@ dev = [
     "ruff>=0.4.0",
 ]
 
+[project.scripts]
+youtube-mcp = "youtube_mcp.server:main"
+youtube-mcp-auth = "youtube_mcp.auth:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.ruff]
 line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -m 'not live'"
+markers = [
+    "live: calls the real YouTube Data API; runs only in the scheduled live workflow (TQ-5)",
+]

@@ -1,0 +1,12 @@
+{
+ "error": {
+  "code": 404,
+  "message": "nf",
+  "errors": [
+   {
+    "reason": "playlistNotFound",
+    "domain": "youtube.playlistItem"
+   }
+  ]
+ }
+}

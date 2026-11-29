@@ -1,0 +1,44 @@
+{
+ "kind": "youtube#videoListResponse",
+ "items": [
+  {
+   "id": "pybasics001",
+   "snippet": {
+    "publishedAt": "2026-10-01T10:00:00Z",
+    "channelId": "UCCodeCraftPythonxxxxxxx",
+    "title": "Python for Beginners",
+    "description": "Learn python",
+    "tags": [
+     "python",
+     "tutorial"
+    ],
+    "categoryId": "27",
+    "channelTitle": "CodeCraft Python",
+    "defaultLanguage": "en",
+    "defaultAudioLanguage": "en-US"
+   },
+   "contentDetails": {
+    "duration": "PT14M20S"
+   },
+   "topicDetails": {
+    "topicCategories": [
+     "https://en.wikipedia.org/wiki/Computer_programming"
+    ]
+   }
+  },
+  {
+   "id": "nnweekly005",
+   "snippet": {
+    "publishedAt": "2026-10-10T10:00:00Z",
+    "channelId": "UCNeuralNetsWeeklyxxxxxx",
+    "title": "Live: Q&A",
+    "description": "",
+    "categoryId": "27",
+    "channelTitle": "Neural Nets Weekly"
+   },
+   "contentDetails": {
+    "duration": "P0D"
+   }
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "items": [
+  {
+   "id": {
+    "kind": "youtube#video",
+    "videoId": "pybasics001"
+   }
+  },
+  {
+   "id": {
+    "kind": "youtube#video",
+    "videoId": "pybasics002"
+   }
+  },
+  {
+   "id": {
+    "kind": "youtube#channel",
+    "channelId": "UCignored"
+   }
+  }
+ ]
+}

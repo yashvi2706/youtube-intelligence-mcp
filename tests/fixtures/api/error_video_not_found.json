@@ -1,0 +1,12 @@
+{
+ "error": {
+  "code": 404,
+  "message": "nf",
+  "errors": [
+   {
+    "reason": "videoNotFound",
+    "domain": "youtube.video"
+   }
+  ]
+ }
+}
