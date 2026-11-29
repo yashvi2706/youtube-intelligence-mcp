@@ -32,8 +32,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from youtube_mcp.app import App, build_app  # noqa: E402
-from youtube_mcp.tools import ALL_SPECS, TOOLS  # noqa: E402
+from youtube_mcp.app import App, build_app
+from youtube_mcp.tools import TOOLS
 
 MAX_BODY = 64 * 1024
 SESSION_TOKEN = secrets.token_urlsafe(24)
@@ -134,7 +134,7 @@ class Handler(BaseHTTPRequestHandler):
         self._send(code, json.dumps(payload, ensure_ascii=False).encode(), "application/json")
 
     # -- routes
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         if not self._host_ok():
             return self._json(403, {"error": "bad host"})
         if self.path == "/":
@@ -147,7 +147,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, status())
         self._json(404, {"error": "not found"})
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:
         if not self._host_ok():
             return self._json(403, {"error": "bad host"})
         if self.headers.get("X-Session-Token") != SESSION_TOKEN:

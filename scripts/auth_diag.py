@@ -1,9 +1,14 @@
 """Prints WHY REAUTH_REQUIRED happens. Never prints tokens, secrets or URLs. Run after loading .env."""
-import json, sys, time, urllib.error, urllib.parse, urllib.request
+import json
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from youtube_mcp.config import load_config  # noqa: E402
+from youtube_mcp.config import load_config
 
 cfg = load_config()
 print("mode:", cfg.provider_mode, "| token file exists:", cfg.token_path.exists())
