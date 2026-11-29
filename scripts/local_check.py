@@ -115,11 +115,12 @@ def step_server() -> StepResult:
         except OSError as exc:
             return StepResult(3, name, FAIL, f"could not start: {exc}")
         try:
-            _, err = proc.communicate(timeout=SERVER_START_SECONDS)
+            proc.wait(timeout=SERVER_START_SECONDS)
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.communicate()
             return StepResult(3, name, PASS, f"server stayed up for {SERVER_START_SECONDS}s")
+        _, err = proc.communicate()
         return StepResult(3, name, FAIL, f"exited early with code {proc.returncode}: {_tail(err)}")
 
 
