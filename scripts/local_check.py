@@ -1,18 +1,28 @@
-"""local-check driver (SK-4): build, test, start server, fetch, report.
+"""local-check driver (SK-4), version 1.0: build, test, start server, fetch, report.
 
-Version 0.1 (Stage 2). Steps 1 and 2 are fully implemented. Step 3 starts the local server
-only if the entry point ``youtube_mcp.server`` exists (Stage 3); otherwise it reports SKIP.
-Step 4 (read-only fetch through an MCP session) is reported as SKIP until Stage 3.
-A SKIP is never reported as PASS, and the overall result is INCOMPLETE while any step is skipped.
+1. Build: ``pip install -e ".[dev]"``.
+2. Tests: ``pytest -q`` in fixture mode (no network, no quota).
+3. Server: start ``python -m youtube_mcp.server`` over stdio in fixture mode and confirm it stays
+   up for a few seconds.
+4. Fetch: open a real MCP session over stdio (initialize, then tools/call) and invoke the
+   read-only tool ``get_video_details`` on a fixture video; check that a sanitised payload comes
+   back.
+5. Report: a table with PASS, FAIL or SKIP per step and an overall line. A SKIP is never reported
+   as PASS, and the overall result is INCOMPLETE while any step is skipped.
+
+The check never reads credentials and never calls the live YouTube API.
 """
 
 from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import os
 import subprocess
 import sys
+import tempfile
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -21,6 +31,9 @@ FAIL = "FAIL"
 SKIP = "SKIP"
 SERVER_MODULE = "youtube_mcp.server"
 SERVER_START_SECONDS = 3
+FETCH_TIMEOUT_SECONDS = 30
+FETCH_VIDEO_ID = "pybasics001"  # a synthetic video in tests/fixtures
+PROTOCOL_VERSION = "2024-11-05"
 
 
 @dataclass(frozen=True)
@@ -70,34 +83,147 @@ def _server_module_exists() -> bool:
         return False
 
 
+def _fixture_env(home: str) -> dict[str, str]:
+    """Environment for a server that is offline, credential-free and uses a throw-away state dir."""
+    env = dict(os.environ)
+    env.update(
+        {
+            "YOUTUBE_PROVIDER_MODE": "fixture",
+            "YOUTUBE_MCP_HOME": home,
+            "PYTHONUNBUFFERED": "1",
+        }
+    )
+    for name in ("YOUTUBE_API_KEY", "YOUTUBE_CLIENT_SECRET_PATH", "YOUTUBE_TOKEN_PATH"):
+        env.pop(name, None)
+    return env
+
+
 def step_server() -> StepResult:
     name = "Start local MCP server"
     if not _server_module_exists():
-        return StepResult(3, name, SKIP, f"{SERVER_MODULE} not implemented yet (Stage 3)")
-    env = dict(os.environ, YOUTUBE_PROVIDER_MODE="fixture")
+        return StepResult(3, name, SKIP, f"{SERVER_MODULE} not found")
+    with tempfile.TemporaryDirectory() as home:
+        try:
+            proc = subprocess.Popen(
+                [sys.executable, "-m", SERVER_MODULE],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                env=_fixture_env(home),
+            )
+        except OSError as exc:
+            return StepResult(3, name, FAIL, f"could not start: {exc}")
+        try:
+            _, err = proc.communicate(timeout=SERVER_START_SECONDS)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.communicate()
+            return StepResult(3, name, PASS, f"server stayed up for {SERVER_START_SECONDS}s")
+        return StepResult(3, name, FAIL, f"exited early with code {proc.returncode}: {_tail(err)}")
+
+
+def _read_response(proc: subprocess.Popen[str], request_id: int) -> dict[str, object]:
+    """Read newline-delimited JSON-RPC messages until the response with ``request_id``."""
+    assert proc.stdout is not None
+    while True:
+        line = proc.stdout.readline()
+        if not line:
+            raise RuntimeError("server closed the connection")
+        try:
+            message = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(message, dict) and message.get("id") == request_id:
+            return message
+
+
+def _send(proc: subprocess.Popen[str], message: dict[str, object]) -> None:
+    assert proc.stdin is not None
+    proc.stdin.write(json.dumps(message) + "\n")
+    proc.stdin.flush()
+
+
+def call_tool_over_mcp(
+    command: list[str],
+    env: dict[str, str],
+    tool: str,
+    arguments: dict[str, object],
+    timeout: float = FETCH_TIMEOUT_SECONDS,
+) -> dict[str, object]:
+    """Run one MCP session (initialize, tools/call) against a stdio server and return the result."""
+    proc = subprocess.Popen(
+        command,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        env=env,
+    )
+    watchdog = threading.Timer(timeout, proc.kill)
+    watchdog.start()
     try:
-        proc = subprocess.Popen(
-            [sys.executable, "-m", SERVER_MODULE],
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            env=env,
+        _send(
+            proc,
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": PROTOCOL_VERSION,
+                    "capabilities": {},
+                    "clientInfo": {"name": "local-check", "version": "1.0.0"},
+                },
+            },
         )
-    except OSError as exc:
-        return StepResult(3, name, FAIL, f"could not start: {exc}")
-    try:
-        _, err = proc.communicate(timeout=SERVER_START_SECONDS)
-    except subprocess.TimeoutExpired:
+        _read_response(proc, 1)
+        _send(proc, {"jsonrpc": "2.0", "method": "notifications/initialized"})
+        _send(
+            proc,
+            {
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "tools/call",
+                "params": {"name": tool, "arguments": arguments},
+            },
+        )
+        response = _read_response(proc, 2)
+    finally:
+        watchdog.cancel()
         proc.kill()
-        proc.communicate()
-        return StepResult(3, name, PASS, f"server stayed up for {SERVER_START_SECONDS}s")
-    return StepResult(3, name, FAIL, f"exited early with code {proc.returncode}: {_tail(err)}")
+        proc.wait()
+    if "error" in response:
+        raise RuntimeError(f"protocol error: {response['error']}")
+    result = response.get("result")
+    if not isinstance(result, dict):
+        raise TypeError("tools/call returned no result")
+    return result
 
 
-def step_fetch() -> StepResult:
-    detail = "read-only get_video_details call over MCP not implemented yet (Stage 3)"
-    return StepResult(4, "Invoke one read-only fetch tool", SKIP, detail)
+def step_fetch(
+    command: list[str] | None = None, timeout: float = FETCH_TIMEOUT_SECONDS
+) -> StepResult:
+    name = "Invoke one read-only fetch tool"
+    if command is None and not _server_module_exists():
+        return StepResult(4, name, SKIP, f"{SERVER_MODULE} not found")
+    argv = command or [sys.executable, "-m", SERVER_MODULE]
+    with tempfile.TemporaryDirectory() as home:
+        try:
+            result = call_tool_over_mcp(
+                argv, _fixture_env(home), "get_video_details", {"video": FETCH_VIDEO_ID}, timeout
+            )
+            content = result["content"]
+            envelope = json.loads(content[0]["text"])  # type: ignore[index]
+        except (OSError, RuntimeError, ValueError, KeyError, IndexError, TypeError) as exc:
+            return StepResult(4, name, FAIL, f"{type(exc).__name__}: {exc}")
+    data = envelope.get("data", {}) if isinstance(envelope, dict) else {}
+    if not (isinstance(envelope, dict) and envelope.get("ok") is True):
+        return StepResult(4, name, FAIL, f"tool returned an error: {_tail(json.dumps(envelope))}")
+    if data.get("video_id") != FETCH_VIDEO_ID or not data.get("title"):
+        return StepResult(4, name, FAIL, "payload is missing the expected video fields")
+    if "untrusted_fields" not in envelope:
+        return StepResult(4, name, FAIL, "payload is missing the untrusted_fields marker")
+    return StepResult(4, name, PASS, "get_video_details returned a sanitised payload")
 
 
 def skipped(number: int, name: str, why: str) -> Callable[[], StepResult]:

@@ -1,0 +1,42 @@
+name: Live YouTube API Tests (scheduled)
+
+# TQ-5 / NFR-6 / TBD-2: live API tests run here, never in pull-request CI.
+# Budget: at most 500 quota units per run. Today the suite uses 1 unit.
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-api-tests
+  cancel-in-progress: false
+
+jobs:
+  live-api-tests:
+    name: Live API Tests (quota-capped)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Package & Dev Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run live tests (marker "live")
+        env:
+          YOUTUBE_PROVIDER_MODE: "live"
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_DAILY_QUOTA_LIMIT: "500"
+        run: |
+          pytest -m live -v
