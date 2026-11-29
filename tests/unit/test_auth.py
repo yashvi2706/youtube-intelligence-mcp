@@ -243,6 +243,9 @@ def test_cli_status_and_signout_never_print_tokens(tmp_path, client_file, monkey
 
     monkeypatch.setenv("YOUTUBE_MCP_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("YOUTUBE_CLIENT_SECRET_PATH", str(client_file))
+    # Isolate from the developer's real sign-in (DEF-TEST-ENV): a set YOUTUBE_TOKEN_PATH would
+    # make this test read, and even delete, the real token.
+    monkeypatch.delenv("YOUTUBE_TOKEN_PATH", raising=False)
     assert main(["status"]) == 1
     TokenStore(tmp_path / "home" / "token.json").save(
         {"access_token": "SECRET-ACCESS", "refresh_token": "SECRET-REFRESH",

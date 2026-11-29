@@ -47,7 +47,9 @@ class Config:
 
     @property
     def state_db_path(self) -> Path:
-        return self.home / "state.sqlite3"
+        # Separate files per mode: fixture data and quota must never leak into live runs (DEF-LIVE-1).
+        name = "state.sqlite3" if self.provider_mode == "fixture" else f"state-{self.provider_mode}.sqlite3"
+        return self.home / name
 
 
 def _positive_int(env: Mapping[str, str], name: str, default: int) -> int:

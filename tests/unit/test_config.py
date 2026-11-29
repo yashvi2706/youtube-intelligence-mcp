@@ -35,7 +35,8 @@ def test_values_are_read_and_normalised(tmp_path):
     assert cfg.token_path == Path(tmp_path) / "tok.json"
     assert cfg.client_secret_path == Path(tmp_path) / "client.json"
     assert cfg.signing_key_path == Path(tmp_path) / "signing.key"
-    assert cfg.state_db_path == Path(tmp_path) / "state.sqlite3"
+    # live mode has its own state file since DEF-LIVE-1 (fixture mode keeps state.sqlite3)
+    assert cfg.state_db_path == Path(tmp_path) / "state-live.sqlite3"
 
 
 def test_token_path_defaults_inside_home(tmp_path):
@@ -71,3 +72,11 @@ def test_blank_values_fall_back_to_defaults():
     cfg = load_config({"YOUTUBE_DAILY_QUOTA_LIMIT": "  ", "YOUTUBE_API_KEY": " "})
     assert cfg.daily_quota_limit == 10_000
     assert cfg.api_key is None
+
+
+def test_live_mode_uses_separate_state_db(tmp_path):
+    """Regression (TQ-8): live mode must not read fixture cache or quota from the same file."""
+    fixture = load_config({"YOUTUBE_MCP_HOME": str(tmp_path), "YOUTUBE_PROVIDER_MODE": "fixture"})
+    live = load_config({"YOUTUBE_MCP_HOME": str(tmp_path), "YOUTUBE_PROVIDER_MODE": "live"})
+    assert fixture.state_db_path != live.state_db_path
+    assert live.state_db_path == Path(tmp_path) / "state-live.sqlite3"
