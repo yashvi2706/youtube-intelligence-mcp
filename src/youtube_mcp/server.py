@@ -5,7 +5,7 @@ to ``App.dispatch`` (see ``app.py``). All behaviour (validation, quota, sanitisa
 confirmation) lives in ``App`` and is tested without the SDK.
 
 Confirmation (ADR-0008): ``confirm_create_playlist`` first asks the user through MCP elicitation
-and requires a positive response. If the client cannot elicit, the write is refused.
+or an explicitly configured local Windows dialog and requires a positive response.
 The write annotation informs clients about side effects.
 
 Run with ``python -m youtube_mcp.server`` (stdio). Only protocol messages may go to stdout;
@@ -14,6 +14,7 @@ diagnostics go to stderr.
 
 from __future__ import annotations
 
+import os
 import sys
 from typing import Any
 
@@ -22,6 +23,7 @@ from pydantic import BaseModel, Field
 
 from youtube_mcp.app import App, build_app
 from youtube_mcp.tools import TOOLS
+from youtube_mcp.windows_confirmation import request_approval
 
 
 class _Confirm(BaseModel):
@@ -106,8 +108,13 @@ def build_server(app: App | None = None) -> FastMCP:
         prompt = app.confirmation_prompt(proposal_id)
         if prompt is not None:
             try:
-                answer = await ctx.elicit(message=prompt, schema=_Confirm)
-                verdict = answer.action == "accept" and bool(answer.data.confirm)
+                if os.environ.get("YOUTUBE_CONFIRMATION_UI") == "windows":
+                    verdict = await request_approval(
+                        f"Proposal {proposal_id} ({app.config.provider_mode} mode)\n\n{prompt}"
+                    )
+                else:
+                    answer = await ctx.elicit(message=prompt, schema=_Confirm)
+                    verdict = answer.action == "accept" and bool(answer.data.confirm)
             except Exception:  # noqa: BLE001 - missing or failed elicitation denies consent
                 verdict = False
         return app.dispatch_json(
