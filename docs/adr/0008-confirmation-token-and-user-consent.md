@@ -24,7 +24,10 @@ The token therefore protects integrity, and a separate signal must prove a human
    a later turn. The adapter accepts an elicitation response with the confirm field set to true.
    A decline, cancellation, or unavailable elicitation denies the write. The write annotations
    describe side effects and cannot carry evidence of a human decision. A trusted local adapter
-   can pass an explicit consent signal from its own human interaction.
+   can pass an explicit consent signal from its own human interaction. For a local Windows
+   stdio host without usable form elicitation, set `YOUTUBE_CONFIRMATION_UI=windows` on the
+   server process to select a separate desktop dialog. Only clicking Create grants consent.
+   Closing, cancelling, timeout, or a UI failure denies the write.
 3. No untrusted text is ever placed in a field the model treats as an instruction (ADR-0009).
 4. Stage 4 exercises the elicitation path through a real stdio session with synthetic data.
    The team confirms the selected review client's human prompt before granting live write scope.

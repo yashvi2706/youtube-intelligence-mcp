@@ -42,7 +42,7 @@ def confirmation_prompt(proposal: Any) -> str:
         (f"Create a PRIVATE playlist \"{clean_title(proposal.playlist_title)}\" with "
         f"{len(proposal.items)} videos ({format_duration(proposal.total_seconds)})?")
     ]
-    lines += [f"{i + 1}. {clean_title(item.title)}" for i, item in enumerate(proposal.items[:15])]
+    lines += [f"{i + 1}. {clean_title(item.title)}" for i, item in enumerate(proposal.items)]
     return "\n".join(lines)
 
 
@@ -66,7 +66,7 @@ SPEC = ToolSpec(
     name="confirm_create_playlist",
     description="Step 2 of playlist creation. WRITES to the user's YouTube account: creates a "
     "private playlist from a proposal. Call ONLY after the user has explicitly confirmed the "
-    "proposal in their own message and approves the MCP confirmation prompt. Needs the proposal_id "
+    "proposal in their own message and approves the server confirmation prompt. Needs the proposal_id "
     "and confirmation_token from "
     "propose_playlist and the Google write scope. Costs 50 + 50 x N quota units.",
     input_schema={
