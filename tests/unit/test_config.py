@@ -80,3 +80,21 @@ def test_live_mode_uses_separate_state_db(tmp_path):
     live = load_config({"YOUTUBE_MCP_HOME": str(tmp_path), "YOUTUBE_PROVIDER_MODE": "live"})
     assert fixture.state_db_path != live.state_db_path
     assert live.state_db_path == Path(tmp_path) / "state-live.sqlite3"
+
+
+@pytest.mark.parametrize(
+    ("field", "default"),
+    [
+        ("profile_item_cap", 500),
+        ("cache_metadata_ttl_seconds", 86400),
+        ("cache_search_ttl_seconds", 21600),
+        ("cache_profile_ttl_seconds", 3600),
+    ],
+)
+def test_profile_and_cache_settings(field, default):
+    key = f"YOUTUBE_{field.upper()}"
+    assert getattr(load_config({}), field) == default
+    assert getattr(load_config({key: "17"}), field) == 17
+    for invalid in ("-1", "0", "1.5", "abc"):
+        with pytest.raises(ConfigError, match=key):
+            load_config({key: invalid})

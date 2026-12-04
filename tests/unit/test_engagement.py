@@ -1,6 +1,7 @@
 """TQ-1: five engagement views, windows and timestamp sources (REQ-4.1 to REQ-4.3)."""
 
 from datetime import datetime, timedelta, timezone
+from time import perf_counter
 
 from youtube_mcp.intelligence.engagement import (
     SOURCE_ACTION,
@@ -112,3 +113,24 @@ def test_category_names():
     assert category_name("28") == "Science & Technology"
     assert category_name("") == "Unknown"
     assert category_name("99") == "Category 99"
+
+
+def test_engagement_aggregation_200_records_within_500_ms():
+    records = [
+        rec(
+            days_ago=1 + index % 89 + 90 * (index // 100),
+            cat=("27", "28", "24", "10")[index % 4],
+            dur=(120, 600, 1800, 4200)[index % 4],
+            ch=f"UC{index % 10:02d}",
+            title=f"Python lesson {index}",
+            kind="like" if index % 2 == 0 else "playlist_item",
+        )
+        for index in range(200)
+    ]
+    started = perf_counter()
+    report = analyze(records, window_days=90, now=NOW)
+    elapsed_ms = (perf_counter() - started) * 1000
+    assert report["counts"] == {"current": 100, "previous": 100, "undated": 0}
+    assert report["duration_preferences"]["count"] == 100
+    print(f"Engagement aggregation, 200 records: {elapsed_ms:.2f} ms")
+    assert elapsed_ms <= 500, f"Aggregation took {elapsed_ms:.2f} ms"

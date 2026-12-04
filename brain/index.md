@@ -8,7 +8,7 @@ Welcome to the **YouTube Video Intelligence MCP Server** Second Brain vault. Thi
 - [[stage-2-deliverables]] — Stage 2 Checklist, Branch/PR Log and Items Carried to Stage 3 (`SE-2`..`SE-5`, `SK-2`..`SK-4`)
 - [[stage-2-review]] — Stage 2 Retrospective: What worked, what did not, and what to change (`SB-2`)
 - [[stage-3-deliverables]] — Stage 3 Checklist and Branch/PR Log for the three implementation pull requests (`TQ-1`..`TQ-8`, `SK-4`, `SK-5`)
-
+- [[stage-3-review]] — Stage 3 testing and CI retrospective, including fixture results, verification gaps, and changes for the next review (`SB-2`, `BR-4`).
 - [[stage-4-deliverables]] — Stage 4 live review and release (WP4.3, WP4.4)
 - [[stage-4-deliverables-yashvi]] — User documentation and example prompts (WP4.1)
 - [[stage-4-review]] — Stage 4 retrospective and evidence (SB-2)

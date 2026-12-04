@@ -91,3 +91,51 @@ For the live evaluation, use a human-operated, repository-aware AI client with a
 provider. Follow [the demo runbook](../demo-script.md) and record the actual client, reviewer,
 date, commit, case results and redacted evidence here before submitting Stage 4. Record the
 selected client's ability to pause for later-turn confirmation and present form elicitation.
+
+## TQ-7 — Skill evaluation evidence by stage
+
+Each row identifies a skill active at the inspected stage revision, the recorded run date, the behavior evaluated, and the observed outcome. The links point to fixed GitHub revisions so later edits cannot change the cited evidence.
+
+**Submission timing is unverified for all four stages.** The available records establish when particular runs were reported and which revisions contain them. The actual submission timestamps and submitted commit SHAs were unavailable for comparison. An earlier stage's result is identified as carried forward wherever the later revision contains no fresh evaluation.
+
+### Stage 1 — Requirements
+
+| Skill | Recorded run date | Behavior and observed result | Revision evidence |
+| --- | --- | --- | --- |
+| SK-1 · `brain-ingest` | 2026-11-06 | RUN-001–RUN-007 record PASS for ingestion of RN-01–RN-04 and RN-08–RN-10. PR #14 delivered RN-05–RN-07; the inspected vault log contains no run entries for those three notes. | [Stage 1 vault log][tq7-s1-log] · [PR #14 files][tq7-pr14] |
+
+### Stage 2 — Design
+
+| Skill | Recorded run date | Behavior and observed result | Revision evidence |
+| --- | --- | --- | --- |
+| SK-1 · `brain-ingest` | 2026-11-27 | Yashvi recorded that a note was created and the validator exited successfully. PASS. | [Stage 2 evaluations, SK-1][tq7-s2] |
+| SK-2 · `brain-refine` | 2026-11-27 | Dhyan recorded that an inbox note was moved into its PARA folder. PASS. | [Stage 2 evaluations, SK-2][tq7-s2] |
+| SK-3 · `brain-query` | 2026-11-27 | Dhyan recorded that the response cited RN-04 and identified FR-1, FR-2, and NFR-8. PASS. | [Stage 2 evaluations, SK-3][tq7-s2] |
+| SK-4 · `local-check` v0.1 | 2026-11-27 | Yashvi recorded PASS against the Stage 2 criteria. The driver skipped MCP startup and the read-only fetch as expected and reported the overall check as INCOMPLETE. | [Stage 2 evaluations, SK-4][tq7-s2] |
+
+### Stage 3 — Testing and CI
+
+| Skill | Recorded run date | Behavior and observed result | Revision evidence |
+| --- | --- | --- | --- |
+| SK-1 · `brain-ingest` | 2026-11-28 | RUN-011–RUN-013 cover RN-14–RN-16. The log defines PASS for these entries as a successful vault-validator run and says author review was still required. | [Stage 3 vault log][tq7-s3-log] |
+| SK-2 · `brain-refine` | Fresh run date unverified | The Stage 3 evaluation file carries forward the 2026-11-27 inbox-to-PARA result. A separate Stage 3 run is unverified. | [Stage 3 evaluations, SK-2][tq7-s3] |
+| SK-3 · `brain-query` | Fresh run date unverified | The Stage 3 evaluation file carries forward the 2026-11-27 RN-04 query result. A separate Stage 3 run is unverified. | [Stage 3 evaluations, SK-3][tq7-s3] |
+| SK-4 · `local-check` v1.0 | Unrecorded | The entry for the full build, test, MCP startup, and read-only fetch evaluation says “not yet run.” The dated v0.1 result applies to Stage 2. | [Stage 3 evaluations, SK-4][tq7-s3] |
+| SK-5 · `video-to-playlist` | Unrecorded | The evaluation defines the seed-to-playlist workflow, later-turn approval, and hostile-title case. The result table says “not yet run.” | [Stage 3 evaluations, SK-5][tq7-s3] |
+
+### Stage 4 — Review
+
+| Skill | Recorded run date | Behavior and observed result | Revision evidence |
+| --- | --- | --- | --- |
+| SK-1 · `brain-ingest` | 2026-11-30 | In an isolated vault, the run distilled MCP Inspector documentation into a research note and verified its citations, index entry, and log entry. Recorded PASS. | [Stage 4 package verification][tq7-s4] |
+| SK-2 · `brain-refine` | 2026-11-30 | In an isolated vault, the run moved an inbox note into resources, preserved its contents, updated the index and log, and validated the vault before and after. Recorded PASS. | [Stage 4 package verification][tq7-s4] |
+| SK-3 · `brain-query` | 2026-11-30 | The query followed RN-12, RN-10, and RN-17 to explain the playlist consent requirement. Recorded PASS for repository-backed preparation. The classroom invocation remained a live review step. | [Stage 4 package verification][tq7-s4] |
+| SK-4 · `local-check` | 2026-11-30 | Build, fixture tests, MCP startup, and a read-only `get_video_details` call passed on Windows and Ubuntu. | [Stage 4 package verification][tq7-s4] |
+| SK-5 · `video-to-playlist` | 2026-11-30 | A scripted MCP fixture run exercised video details, similarity, proposal, refusal, approval, private fixture creation, replay rejection, and analysis. Recorded PASS for fixture protocol and security cases. A human-operated live run is a separate review outcome. | [Stage 4 package verification][tq7-s4] |
+
+[tq7-pr14]: https://github.com/yashvi2706/youtube-intelligence-mcp/pull/14/files
+[tq7-s1-log]: https://github.com/yashvi2706/youtube-intelligence-mcp/blob/88e388259db85a6f468baecb2dda75c342151756/brain/log.md
+[tq7-s2]: https://github.com/yashvi2706/youtube-intelligence-mcp/blob/e5730353931c14be1a2bc8190bc6319add9e19c2/docs/testing/skill-evals.md
+[tq7-s3-log]: https://github.com/yashvi2706/youtube-intelligence-mcp/blob/c27d1b59326e1041c8d1551534ade04d710de25c/brain/log.md
+[tq7-s3]: https://github.com/yashvi2706/youtube-intelligence-mcp/blob/c27d1b59326e1041c8d1551534ade04d710de25c/docs/testing/skill-evals.md
+[tq7-s4]: https://github.com/yashvi2706/youtube-intelligence-mcp/blob/517c860ab755bbdbaba272493bd2fd13ac695207/docs/testing/skill-evals.md
