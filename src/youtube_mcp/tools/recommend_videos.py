@@ -53,7 +53,9 @@ def _rationale(rec: Any) -> dict[str, Any]:
 
 
 def run(app: Any, args: dict[str, Any], consent: ConsentFn | None) -> ToolResult:
-    result = recommend_videos(app.provider, args["limit"], args["focus_topic"])
+    result = recommend_videos(
+        app.provider, args["limit"], args["focus_topic"], cap=app.config.profile_item_cap
+    )
     items = []
     for rec in result.items:
         item = video_core(rec.video)
@@ -90,6 +92,7 @@ SPEC = ToolSpec(
     },
     read_only=True,
     quota_key="recommend_videos",
+    quota_params=lambda app, args: {**args, "cap": app.config.profile_item_cap},
     parse=parse,
     run=run,
 )

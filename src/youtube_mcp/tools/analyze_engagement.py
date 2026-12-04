@@ -45,7 +45,9 @@ def _clean_report(report: dict[str, Any]) -> dict[str, Any]:
 
 def run(app: Any, args: dict[str, Any], consent: ConsentFn | None) -> ToolResult:
     now = datetime.fromtimestamp(app.clock(), tz=timezone.utc)
-    report = _clean_report(analyze_engagement(app.provider, args["window_days"], now))
+    report = _clean_report(
+        analyze_engagement(app.provider, args["window_days"], now, cap=app.config.profile_item_cap)
+    )
     prefs = report["duration_preferences"]
     channel_rows = [
         [c["channel_title"], c["count"], f"{c['share_pct']}%", "yes" if c["subscribed"] else "no"]
@@ -81,6 +83,7 @@ SPEC = ToolSpec(
     },
     read_only=True,
     quota_key="analyze_engagement",
+    quota_params=lambda app, args: {**args, "cap": app.config.profile_item_cap},
     parse=parse,
     run=run,
 )

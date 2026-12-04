@@ -12,6 +12,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from youtube_mcp.services.cache import TTL_METADATA, TTL_PROFILE, TTL_SEARCH
+from youtube_mcp.services.quota import DEFAULT_ITEM_CAP
+
 VALID_PROVIDER_MODES = ("fixture", "live")
 DEFAULT_DAILY_QUOTA_LIMIT = 10_000
 DEFAULT_CONFIRM_TTL_SECONDS = 900
@@ -36,6 +39,11 @@ class Config:
     fixtures_dir: Path = field(default_factory=default_fixtures_dir)
     daily_quota_limit: int = DEFAULT_DAILY_QUOTA_LIMIT
     confirm_ttl_seconds: int = DEFAULT_CONFIRM_TTL_SECONDS
+
+    profile_item_cap: int = DEFAULT_ITEM_CAP
+    cache_metadata_ttl_seconds: int = TTL_METADATA
+    cache_search_ttl_seconds: int = TTL_SEARCH
+    cache_profile_ttl_seconds: int = TTL_PROFILE
 
     @property
     def token_path(self) -> Path:
@@ -81,6 +89,18 @@ def load_config(env: Mapping[str, str] | None = None) -> Config:
     home = _optional_path(source, "YOUTUBE_MCP_HOME") or Path.home() / ".youtube-mcp"
     return Config(
         provider_mode=mode,
+        profile_item_cap=_positive_int(
+            source, "YOUTUBE_PROFILE_ITEM_CAP", DEFAULT_ITEM_CAP
+        ),
+        cache_metadata_ttl_seconds=_positive_int(
+            source, "YOUTUBE_CACHE_METADATA_TTL_SECONDS", TTL_METADATA
+        ),
+        cache_search_ttl_seconds=_positive_int(
+            source, "YOUTUBE_CACHE_SEARCH_TTL_SECONDS", TTL_SEARCH
+        ),
+        cache_profile_ttl_seconds=_positive_int(
+            source, "YOUTUBE_CACHE_PROFILE_TTL_SECONDS", TTL_PROFILE
+        ),
         api_key=source.get("YOUTUBE_API_KEY", "").strip() or None,
         client_secret_path=_optional_path(source, "YOUTUBE_CLIENT_SECRET_PATH"),
         token_path_override=_optional_path(source, "YOUTUBE_TOKEN_PATH"),

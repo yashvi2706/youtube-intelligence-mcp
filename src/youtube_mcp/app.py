@@ -47,9 +47,12 @@ class App:
         self.ledger.reset_reservations()
         self.estimator = QuotaEstimator()
         self.inner = inner or self._build_inner(config)
-        self.provider = CachedProvider(
-            MeteredProvider(self.inner, self.ledger), ResponseCache(self.db, clock)
-        )
+        cache = ResponseCache(self.db, clock, ttls={
+            "metadata": config.cache_metadata_ttl_seconds,
+            "search": config.cache_search_ttl_seconds,
+            "profile": config.cache_profile_ttl_seconds,
+        })
+        self.provider = CachedProvider(MeteredProvider(self.inner, self.ledger), cache)
         self.confirmation = ConfirmationService(
             self.db,
             load_or_create_secret(config.signing_key_path),

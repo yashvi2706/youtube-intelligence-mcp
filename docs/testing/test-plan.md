@@ -70,3 +70,11 @@ Only results that were actually observed are recorded. Add a row after every rea
 ## 8. Failure handling
 A failing test is never edited to make it pass. If the test is right, fix the code. If a defect
 is found, log it in `docs/testing/defect-log.md` and add a regression test (TQ-8).
+
+### Engagement aggregation benchmark (TQ-1 / NFR-8)
+
+On 2026-12-04, Python 3.12.5 on Windows completed aggregation of 200 fixture
+records in **0.63 ms** (target: at most 500 ms). The test verified 100 records in
+each comparison window and timed only the aggregation call. Test machine: Intel
+Core i9-14900HX, 24 physical cores, approximately 32 GB RAM. A measurement on
+the specified 4-core, 8 GB reference configuration remains outstanding.

@@ -36,6 +36,17 @@ credentials files **outside** the repository.
 | `YOUTUBE_TOKEN_PATH` | Where the sign-in token is stored (default `~/.youtube-mcp/token.json`) |
 | `YOUTUBE_DAILY_QUOTA_LIMIT` | Daily unit budget (default 10000) |
 
+Profile and cache settings accept positive whole numbers. Restart the server after changing them.
+
+| Variable | Default | Applies to |
+| --- | ---: | --- |
+| `YOUTUBE_PROFILE_ITEM_CAP` | 500 | Likes, subscriptions and playlists per source, including quota preflight |
+| `YOUTUBE_CACHE_METADATA_TTL_SECONDS` | 86400 | Newly cached video and channel metadata |
+| `YOUTUBE_CACHE_SEARCH_TTL_SECONDS` | 21600 | Newly cached searches and upload lists |
+| `YOUTUBE_CACHE_PROFILE_TTL_SECONDS` | 3600 | Newly cached user profile data |
+
+Existing cache entries keep their stored expiry.
+
 Sign in once for personal tools (recommendations, engagement analysis):
 ```bash
 python -m youtube_mcp.auth signin          # read-only access
